@@ -332,8 +332,8 @@
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                                         <i class="fa-solid fa-gauge-high"></i>
                                     </span>
-                                    <input type="number" inputmode="numeric" id="car-mileage" min="0" step="100" placeholder="pl. 215000"
-                                        oninput="updateAllCalculations()"
+                                    <input type="text" inputmode="numeric" id="car-mileage" placeholder="pl. 215 000"
+                                        oninput="formatNumericField(this); updateAllCalculations()"
                                         class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 bg-slate-50/70 text-slate-900 text-base sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
                                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-slate-400">km</span>
                                 </div>
@@ -348,8 +348,8 @@
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-500">
                                         <i class="fa-solid fa-coins"></i>
                                     </span>
-                                    <input type="number" inputmode="numeric" id="car-original-price" min="0" step="10000" placeholder="pl. 950000"
-                                        oninput="updateAllCalculations()"
+                                    <input type="text" inputmode="numeric" id="car-original-price" placeholder="pl. 950 000"
+                                        oninput="formatNumericField(this); updateAllCalculations()"
                                         class="w-full pl-10 pr-9 py-3 rounded-xl border-2 border-brand-200 bg-brand-50/30 text-slate-900 text-base sm:text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
                                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-slate-500">Ft</span>
                                 </div>
@@ -491,7 +491,8 @@
                             </div>
                             <div class="sm:col-span-3">
                                 <div class="relative">
-                                    <input type="number" inputmode="numeric" id="custom-defect-cost" min="0" step="1000" placeholder="Költség (Ft)"
+                                    <input type="text" inputmode="numeric" id="custom-defect-cost" placeholder="Költség (pl. 25 000)"
+                                        oninput="formatNumericField(this)"
                                         class="w-full pl-3.5 pr-8 py-3 sm:py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
                                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-slate-400">Ft</span>
                                 </div>
@@ -3013,8 +3014,8 @@
                 if (document.getElementById('car-model')) document.getElementById('car-model').value = parsed.model || '';
                 if (document.getElementById('car-engine')) document.getElementById('car-engine').value = parsed.engine || '';
                 if (document.getElementById('car-year')) document.getElementById('car-year').value = parsed.year || '';
-                if (document.getElementById('car-mileage')) document.getElementById('car-mileage').value = parsed.mileage || '';
-                if (document.getElementById('car-original-price')) document.getElementById('car-original-price').value = parsed.originalPrice || '';
+                if (document.getElementById('car-mileage')) document.getElementById('car-mileage').value = formatThousandsString(parsed.mileage || '');
+                if (document.getElementById('car-original-price')) document.getElementById('car-original-price').value = formatThousandsString(parsed.originalPrice || '');
                 if (document.getElementById('general-notes')) document.getElementById('general-notes').value = parsed.generalNotes || '';
 
                 if (parsed.appState) {
@@ -3655,7 +3656,7 @@
         function updateObdCodeCost(id, val) {
             const entry = appState.obdCodes.find(o => o.id === id);
             if (entry) {
-                entry.cost = Math.max(0, parseInt(val, 10) || 0);
+                entry.cost = parseFormattedNumber(val);
                 updateAllCalculations();
             }
         }
@@ -3685,8 +3686,8 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <div class="relative w-32">
-                            <input type="number" inputmode="numeric" min="0" step="1000" value="${entry.cost}"
-                                oninput="updateObdCodeCost('${entry.id}', this.value)"
+                            <input type="text" inputmode="numeric" value="${formatThousandsString(entry.cost)}"
+                                oninput="formatNumericField(this); updateObdCodeCost('${entry.id}', this.value)"
                                 class="w-full pl-2.5 pr-7 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-slate-900">
                             <span class="absolute inset-y-0 right-0 pr-2 flex items-center text-[11px] font-bold text-slate-400">Ft</span>
                         </div>
@@ -3800,8 +3801,8 @@
                                     Becsült javítási költség (Ft)
                                 </label>
                                 <div class="relative">
-                                    <input type="number" inputmode="numeric" min="0" step="1000" value="${state.cost}"
-                                        oninput="updateItemCost('${item.id}', this.value)"
+                                    <input type="text" inputmode="numeric" value="${formatThousandsString(state.cost)}"
+                                        oninput="formatNumericField(this); updateItemCost('${item.id}', this.value)"
                                         class="w-full pl-3 pr-8 py-2.5 sm:py-2 rounded-lg border border-slate-300 bg-white text-slate-900 text-base sm:text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-brand-500">
                                     <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-xs font-bold text-slate-400">Ft</span>
                                 </div>
@@ -3849,7 +3850,7 @@
 
         function updateItemCost(itemId, value) {
             if (!appState.itemStates[itemId]) return;
-            appState.itemStates[itemId].cost = Math.max(0, parseInt(value, 10) || 0);
+            appState.itemStates[itemId].cost = parseFormattedNumber(value);
             updateAllCalculations();
         }
 
@@ -3908,7 +3909,7 @@
             const nameInput = document.getElementById('custom-defect-name');
             const costInput = document.getElementById('custom-defect-cost');
             const name = nameInput.value.trim();
-            const cost = Math.max(0, parseInt(costInput.value, 10) || 0);
+            const cost = parseFormattedNumber(costInput.value);
 
             if (!name) {
                 showToast('Adja meg a talált hiba megnevezését!', 'warning');
@@ -3951,7 +3952,7 @@
         function updateCustomDefectCost(id, val) {
             const defect = appState.customDefects.find(d => d.id === id);
             if (defect) {
-                defect.cost = Math.max(0, parseInt(val, 10) || 0);
+                defect.cost = parseFormattedNumber(val);
                 updateAllCalculations();
             }
         }
@@ -3971,8 +3972,8 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <div class="relative w-32">
-                            <input type="number" min="0" step="1000" value="${defect.cost}"
-                                oninput="updateCustomDefectCost('${defect.id}', this.value)"
+                            <input type="text" inputmode="numeric" value="${formatThousandsString(defect.cost)}"
+                                oninput="formatNumericField(this); updateCustomDefectCost('${defect.id}', this.value)"
                                 class="w-full pl-2.5 pr-7 py-1.5 rounded-lg border border-slate-300 text-xs font-extrabold text-slate-900">
                             <span class="absolute inset-y-0 right-0 pr-2 flex items-center text-[11px] font-bold text-slate-400">Ft</span>
                         </div>
@@ -3988,8 +3989,42 @@
         // ==========================================
         // 8. VALÓS IDEJŰ SZÁMÍTÁSOK ÉS JEGYZŐKÖNYV FRISSÍTÉS
         // ==========================================
+        function parseFormattedNumber(val) {
+            const digits = String(val || '').replace(/\D/g, '');
+            return digits ? Math.max(0, parseInt(digits, 10)) : 0;
+        }
+
+        function formatThousandsString(val) {
+            const digits = String(val ?? '').replace(/\D/g, '');
+            if (!digits) return '';
+            const num = parseInt(digits, 10);
+            return isNaN(num) ? '' : num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function formatNumericField(input) {
+            if (!input) return;
+            const rawBeforeCursor = input.value.slice(0, input.selectionStart || 0);
+            const digitsBeforeCursor = rawBeforeCursor.replace(/\D/g, '').length;
+            const formatted = formatThousandsString(input.value);
+            input.value = formatted;
+
+            if (document.activeElement === input && typeof input.setSelectionRange === 'function') {
+                let digitCount = 0;
+                let newCursorPos = formatted.length;
+                for (let i = 0; i < formatted.length; i++) {
+                    if (/\d/.test(formatted[i])) digitCount++;
+                    if (digitCount >= digitsBeforeCursor) {
+                        newCursorPos = digitsBeforeCursor === 0 ? 0 : i + 1;
+                        break;
+                    }
+                }
+                input.setSelectionRange(newCursorPos, newCursorPos);
+            }
+        }
+
         function formatHuf(amount) {
-            return Math.round(amount).toLocaleString('hu-HU') + ' Ft';
+            const rounded = Math.round(amount || 0);
+            return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft';
         }
 
         function escapeHtml(str) {
@@ -4005,8 +4040,8 @@
             const model = document.getElementById('car-model').value.trim();
             const engine = document.getElementById('car-engine').value.trim();
             const year = document.getElementById('car-year').value.trim();
-            const mileage = parseInt(document.getElementById('car-mileage').value, 10);
-            const originalPrice = Math.max(0, parseInt(document.getElementById('car-original-price').value, 10) || 0);
+            const mileage = parseFormattedNumber(document.getElementById('car-mileage').value);
+            const originalPrice = parseFormattedNumber(document.getElementById('car-original-price').value);
             const generalNotes = document.getElementById('general-notes').value.trim();
 
             // Jármű fejléc frissítése a jegyzőkönyvben
@@ -4031,7 +4066,7 @@
                 appState.selectedBodyStyle,
                 appState.selectedFuel,
                 year ? `${year}-es évjárat` : null,
-                !isNaN(mileage) && mileage > 0 ? `${mileage.toLocaleString('hu-HU')} km` : null
+                mileage > 0 ? `${formatThousandsString(mileage)} km` : null
             ].filter(Boolean);
             metaEl.textContent = metaParts.join(' • ');
 
@@ -4061,7 +4096,7 @@
                     if (opt) earnedPoints += opt.points;
 
                     if (st.status === 'warn' || st.status === 'bad') {
-                        const cost = Math.max(0, parseInt(st.cost, 10) || 0);
+                        const cost = parseFormattedNumber(st.cost);
                         totalRepairCost += cost;
                         defectEntries.push({
                             title: item.title,
@@ -4075,7 +4110,7 @@
 
             // Egyedi hibák hozzáadása a költséghez
             appState.customDefects.forEach(d => {
-                const cost = Math.max(0, parseInt(d.cost, 10) || 0);
+                const cost = parseFormattedNumber(d.cost);
                 totalRepairCost += cost;
                 defectEntries.push({
                     title: d.name,
@@ -4087,7 +4122,7 @@
 
             // Kiolvasott OBD hibakódok hozzáadása a költséghez és jegyzőkönyvhöz
             (appState.obdCodes || []).forEach(o => {
-                const cost = Math.max(0, parseInt(o.cost, 10) || 0);
+                const cost = parseFormattedNumber(o.cost);
                 totalRepairCost += cost;
                 defectEntries.push({
                     title: `[OBD ${o.code}] ${o.title}`,
