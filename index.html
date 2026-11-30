@@ -157,18 +157,6 @@
                         Rögzítse a jármű adatait, válassza ki, hogy használ-e OBD diagnosztikát, pipálja ki a hibákat reális magyarországi javítási árakkal, és számolja ki azonnal az indokolt vételárat.
                     </p>
                 </div>
-
-                <!-- Gyors akció gombok -->
-                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
-                    <button type="button" onclick="loadSampleData()" class="tap-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 cursor-pointer">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        Mintaadatok betöltése
-                    </button>
-                    <button type="button" onclick="resetAllData()" class="tap-btn inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-800/80 hover:bg-red-950/60 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-800 font-semibold text-sm cursor-pointer">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        Törlés
-                    </button>
-                </div>
             </div>
         </div>
     </section>
@@ -658,19 +646,16 @@
                         Nyomtatás / PDF mentés
                     </button>
 
-                    <!-- Word (.doc) és Vágólap másolás -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <button type="button" onclick="exportToWordDoc()"
-                            class="tap-btn py-3.5 sm:py-3 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-file-word text-blue-600"></i>
-                            Word (.doc) mentés
-                        </button>
-                        <button type="button" onclick="copyReportText()"
-                            class="tap-btn py-3.5 sm:py-3 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-regular fa-copy text-brand-600"></i>
-                            Szöveg másolása
-                        </button>
-                    </div>
+                    <!-- Word (.doc) mentés -->
+                    <button type="button" onclick="exportToWordDoc()"
+                        class="tap-btn w-full py-3.5 sm:py-3 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-file-word text-blue-600"></i>
+                        Word (.doc) mentés
+                    </button>
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1.5 pt-1">
+                        <i class="fa-solid fa-cloud-check text-emerald-500"></i>
+                        <span>Automatikus helyi mentés aktív – frissítéskor sem vesznek el az adatok.</span>
+                    </p>
                 </div>
 
             </div>
@@ -2954,6 +2939,8 @@
         // ==========================================
         // 2. ALKALMAZÁS ÁLLAPOT (STATE) ÉS INICIALIZÁLÁS
         // ==========================================
+        const STORAGE_KEY = 'kocsi_felmeres_published_v1';
+
         let appState = {
             selectedBodyStyle: 'Ferdelhátú',
             selectedFuel: 'Benzin',
@@ -2965,16 +2952,97 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            restoreFromLocalStorage();
             renderBodyStyleButtons();
             renderFuelButtons();
             updateEngineFieldState();
             updateObdButtonsUI();
             renderChecklist();
+            renderRecordedObdList();
+            renderCustomDefectsList();
             updateTimestamp();
             updateAllCalculations();
             setupMobileNav();
             setupDropdownOutsideClicks();
+            setupAutoSaveListeners();
         });
+
+        function setupAutoSaveListeners() {
+            ['car-make', 'car-model', 'car-engine', 'car-year', 'car-mileage', 'car-original-price', 'general-notes'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', saveToLocalStorage);
+                    el.addEventListener('change', saveToLocalStorage);
+                }
+            });
+        }
+
+        function saveToLocalStorage() {
+            try {
+                const payload = {
+                    make: document.getElementById('car-make')?.value || '',
+                    model: document.getElementById('car-model')?.value || '',
+                    engine: document.getElementById('car-engine')?.value || '',
+                    year: document.getElementById('car-year')?.value || '',
+                    mileage: document.getElementById('car-mileage')?.value || '',
+                    originalPrice: document.getElementById('car-original-price')?.value || '',
+                    generalNotes: document.getElementById('general-notes')?.value || '',
+                    appState: {
+                        selectedBodyStyle: appState.selectedBodyStyle,
+                        selectedFuel: appState.selectedFuel,
+                        hasObd: appState.hasObd,
+                        itemStates: appState.itemStates,
+                        customDefects: appState.customDefects,
+                        obdCodes: appState.obdCodes
+                    }
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                // Privát böngészési mód vagy tárhely korlát esetén csendben folytatjuk
+            }
+        }
+
+        function restoreFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return;
+
+                if (document.getElementById('car-make')) document.getElementById('car-make').value = parsed.make || '';
+                if (document.getElementById('car-model')) document.getElementById('car-model').value = parsed.model || '';
+                if (document.getElementById('car-engine')) document.getElementById('car-engine').value = parsed.engine || '';
+                if (document.getElementById('car-year')) document.getElementById('car-year').value = parsed.year || '';
+                if (document.getElementById('car-mileage')) document.getElementById('car-mileage').value = parsed.mileage || '';
+                if (document.getElementById('car-original-price')) document.getElementById('car-original-price').value = parsed.originalPrice || '';
+                if (document.getElementById('general-notes')) document.getElementById('general-notes').value = parsed.generalNotes || '';
+
+                if (parsed.appState) {
+                    appState.selectedBodyStyle = parsed.appState.selectedBodyStyle || 'Ferdelhátú';
+                    appState.selectedFuel = parsed.appState.selectedFuel || 'Benzin';
+                    appState.hasObd = typeof parsed.appState.hasObd === 'boolean' ? parsed.appState.hasObd : true;
+                    appState.itemStates = parsed.appState.itemStates || {};
+                    appState.customDefects = Array.isArray(parsed.appState.customDefects) ? parsed.appState.customDefects : [];
+                    appState.obdCodes = Array.isArray(parsed.appState.obdCodes) ? parsed.appState.obdCodes : [];
+                }
+            } catch (err) {
+                // Sérült mentés esetén alapértelmezett állapottal indul
+            }
+        }
+
+        function normalizeText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function isCompleteMake(makeVal) {
+            const norm = normalizeText(makeVal);
+            if (!norm) return false;
+            return allCarMakes.some(m => normalizeText(m) === norm);
+        }
 
         function setupDropdownOutsideClicks() {
             document.addEventListener('click', (e) => {
@@ -2983,33 +3051,15 @@
                 const engineWrap = document.getElementById('engine-dropdown-wrapper');
 
                 if (makeWrap && !makeWrap.contains(e.target)) {
-                    document.getElementById('make-dropdown').classList.add('hidden');
+                    document.getElementById('make-dropdown')?.classList.add('hidden');
                 }
                 if (modelWrap && !modelWrap.contains(e.target)) {
-                    document.getElementById('model-dropdown').classList.add('hidden');
+                    document.getElementById('model-dropdown')?.classList.add('hidden');
                 }
                 if (engineWrap && !engineWrap.contains(e.target)) {
-                    document.getElementById('engine-dropdown').classList.add('hidden');
+                    document.getElementById('engine-dropdown')?.classList.add('hidden');
                 }
             });
-        }
-
-        // ==========================================
-        // 4. LEGÖRDÜLŐ GÉPELÉSI JAVASLATOK & GOMBCSOPORTOK
-        // ==========================================
-        function normalizeText(str) {
-            return (str || '')
-                .toString()
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .trim();
-        }
-
-        function isCompleteMake(val) {
-            const norm = normalizeText(val);
-            if (!norm) return false;
-            return allCarMakes.some(m => normalizeText(m) === norm);
         }
 
         function handleMakeKeydown(e) {
@@ -3020,12 +3070,13 @@
 
                 const q = normalizeText(raw);
                 const exact = allCarMakes.find(m => normalizeText(m) === q);
-                const prefixMatch = allCarMakes.find(m => normalizeText(m).startsWith(q));
-                const chosen = exact || prefixMatch || raw;
+                const startsWithMatch = allCarMakes.find(m => normalizeText(m).startsWith(q));
+                const includesMatch = allCarMakes.find(m => normalizeText(m).includes(q));
+                const chosen = exact || startsWithMatch || includesMatch || raw;
 
                 selectMake(chosen);
             } else if (e.key === 'Escape') {
-                document.getElementById('make-dropdown').classList.add('hidden');
+                document.getElementById('make-dropdown')?.classList.add('hidden');
             }
         }
 
@@ -4163,201 +4214,21 @@
             } else {
                 notesSection.classList.add('hidden');
             }
+
+            saveToLocalStorage();
         }
 
         // ==========================================
-        // 9. MINTAADATOK ÉS TÖRLÉS
-        // ==========================================
-        function loadSampleData() {
-            document.getElementById('car-make').value = 'Volkswagen';
-            document.getElementById('car-model').value = 'Golf 4';
-            document.getElementById('car-year').value = '2002';
-            document.getElementById('car-mileage').value = '248500';
-            document.getElementById('car-original-price').value = '890000';
-            document.getElementById('general-notes').value = 'Motorja hidegen is szépen indul, nem füstöl, váltó pontos. A jobb első sárvédő alján kezdődő rozsda látható, az első fékbetétek hamarosan cserések.';
-
-            appState.selectedBodyStyle = 'Ferdelhátú';
-            appState.selectedFuel = 'Benzin';
-            appState.hasObd = true;
-            appState.showAllMakes = false;
-            document.getElementById('toggle-all-makes-btn').textContent = `Összes márka (${allCarMakes.length})`;
-
-            document.getElementById('car-engine').value = '1.6 16V (105 LE)';
-
-            appState.itemStates = {
-                'diag_obd_dtc': { status: 'ok', cost: 0, note: '' },
-                'diag_obd_live': { status: 'ok', cost: 0, note: '' },
-                'diag_obd_abs_airbag': { status: 'ok', cost: 0, note: '' },
-                'diag_battery': { status: 'ok', cost: 0, note: '' },
-                'eng_oil_leaks': { status: 'warn', cost: 28000, note: 'Szelepfedél tömítésnél enyhe olajpára' },
-                'eng_cooling': { status: 'ok', cost: 0, note: '' },
-                'eng_timing': { status: 'ok', cost: 0, note: '' },
-                'eng_clutch_gearbox': { status: 'ok', cost: 0, note: '' },
-                'eng_exhaust': { status: 'ok', cost: 0, note: '' },
-                'chs_brakes': { status: 'warn', cost: 48000, note: 'Első tárcsa + betét csere esedékes' },
-                'chs_suspension': { status: 'ok', cost: 0, note: '' },
-                'chs_steering': { status: 'ok', cost: 0, note: '' },
-                'chs_tires': { status: 'ok', cost: 0, note: '' },
-                'body_rust': { status: 'bad', cost: 75000, note: 'Jobb első sárvédő alja és küszöbvég lakatolást igényel' },
-                'body_gaps': { status: 'ok', cost: 0, note: '' },
-                'body_glass_lights': { status: 'ok', cost: 0, note: '' },
-                'int_ac': { status: 'warn', cost: 22000, note: 'Klíma gáztöltés és fertőtlenítés szükséges' },
-                'int_wear': { status: 'ok', cost: 0, note: '' },
-                'int_docs': { status: 'ok', cost: 0, note: '' }
-            };
-
-            appState.customDefects = [
-                { id: 'custom_sample_1', name: 'Tetőkárpit hátul enyhén elengedett', cost: 25000 }
-            ];
-            appState.obdCodes = [
-                {
-                    id: 'obd_sample_1',
-                    code: 'P0171',
-                    title: 'Túl szegény üzemanyag-keverék (1. hengersor)',
-                    cause: 'Fals levegő (repedt vákuumcső/szívósor), hibás légtömegmérő vagy gyenge üzemanyagpumpa.',
-                    cost: 48000
-                }
-            ];
-            renderMakeDropdown('Volkswagen', false);
-            renderModelDropdown('Golf 4', false);
-            renderBodyStyleButtons();
-            renderFuelButtons();
-            updateEngineFieldState();
-            document.getElementById('car-engine').value = '1.6 16V (105 LE)';
-            updateObdButtonsUI();
-            renderChecklist();
-            renderRecordedObdList();
-            renderCustomDefectsList();
-            updateTimestamp();
-            updateAllCalculations();
-            showToast('Mintaadatok betöltve (VW Golf 4 1.6 16V).', 'success');
-        }
-
-        function resetAllData() {
-            document.getElementById('car-make').value = '';
-            document.getElementById('car-model').value = '';
-            document.getElementById('car-engine').value = '';
-            document.getElementById('car-year').value = '';
-            document.getElementById('car-mileage').value = '';
-            document.getElementById('car-original-price').value = '';
-            document.getElementById('general-notes').value = '';
-            document.getElementById('custom-defect-name').value = '';
-            document.getElementById('custom-defect-cost').value = '';
-            clearObdCodeInput();
-
-            appState = {
-                selectedBodyStyle: 'Ferdelhátú',
-                selectedFuel: 'Benzin',
-                showAllMakes: false,
-                hasObd: true,
-                itemStates: {},
-                customDefects: [],
-                obdCodes: []
-            };
-
-            document.getElementById('toggle-all-makes-btn').textContent = `Összes márka (${allCarMakes.length})`;
-            renderMakeDropdown('', false);
-            renderModelDropdown('', false);
-            renderBodyStyleButtons();
-            renderFuelButtons();
-            updateEngineFieldState();
-            updateObdButtonsUI();
-            renderChecklist();
-            renderRecordedObdList();
-            renderCustomDefectsList();
-            updateTimestamp();
-            updateAllCalculations();
-            showToast('Minden mező és értékelés törölve.', 'info');
-        }
-
-        // ==========================================
-        // 10. EXPORT, NYOMTATÁS, WORD ÉS JSON MENTÉS
+        // 9. EXPORT, NYOMTATÁS ÉS WORD MENTÉS
         // ==========================================
         function printReport() {
             updateTimestamp();
-            window.print();
-        }
-
-        function buildPlainTextReport() {
-            const make = document.getElementById('car-make').value.trim() || 'Ismeretlen márka';
-            const model = document.getElementById('car-model').value.trim() || 'Ismeretlen modell';
-            const engine = document.getElementById('car-engine').value.trim();
-            const year = document.getElementById('car-year').value.trim() || '-';
-            const mileage = document.getElementById('car-mileage').value.trim() || '-';
-            const originalPrice = document.getElementById('calc-original-price').textContent;
-            const repairTotal = document.getElementById('calc-repair-total').textContent;
-            const suggestedPrice = document.getElementById('calc-suggested-price').textContent;
-            const score = document.getElementById('score-percent').textContent;
-            const verdictTitle = document.getElementById('verdict-title').textContent;
-            const notes = document.getElementById('general-notes').value.trim();
-
-            let lines = [
-                '==================================================',
-                'KOCSI FELMÉRÉS - ÁLLAPOTFELMÉRŐ ÉS ALKU JEGYZŐKÖNYV',
-                '==================================================',
-                `Dátum: ${document.getElementById('report-timestamp').textContent}`,
-                `Jármű: ${make} ${model}`,
-                engine ? `Motorizáltság: ${engine}` : null,
-                `Kivitel / Üzemanyag: ${appState.selectedBodyStyle} / ${appState.selectedFuel}`,
-                `Évjárat: ${year} | Km óra állás: ${mileage} km`,
-                `Diagnosztika módja: ${appState.hasObd ? 'OBD scannerrel' : 'OBD scanner nélkül'}`,
-                '',
-                `Műszaki állapot pontszám: ${score} (${verdictTitle})`,
-                `Eredeti meghirdetett ár: ${originalPrice}`,
-                `Becsült javítási költségek: ${repairTotal}`,
-                `Javasolt reális vételár: ${suggestedPrice}`,
-                '',
-                '--- TALÁLT HIBÁK ÉS JAVÍTÁSI TÉTELEK ---'
-            ].filter(line => line !== null);
-
-            const activeItems = getActiveChecklistItems();
-            let hasAnyDefect = false;
-
-            activeItems.forEach(item => {
-                const st = appState.itemStates[item.id];
-                if (st && (st.status === 'warn' || st.status === 'bad')) {
-                    hasAnyDefect = true;
-                    const tag = st.status === 'bad' ? '[HIBÁS]' : '[FIGYELEM]';
-                    lines.push(`${tag} ${item.title}: ${formatHuf(st.cost)}${st.note ? ' (' + st.note + ')' : ''}`);
-                }
-            });
-
-            (appState.obdCodes || []).forEach(o => {
-                hasAnyDefect = true;
-                lines.push(`[OBD ${o.code}] ${o.title}: ${formatHuf(o.cost)} (${o.cause})`);
-            });
-
-            appState.customDefects.forEach(d => {
-                hasAnyDefect = true;
-                lines.push(`[EGYÉB HIBA] ${d.name}: ${formatHuf(d.cost)}`);
-            });
-
-            if (!hasAnyDefect) {
-                lines.push('Nincs rögzített hiba.');
-            }
-
-            if (notes) {
-                lines.push('', '--- HELYSZÍNI MEGJEGYZÉSEK ---', notes);
-            }
-
-            return lines.join('\n');
-        }
-
-        function copyReportText() {
-            const text = buildPlainTextReport();
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
             try {
-                document.execCommand('copy');
-                showToast('Jegyzőkönyv szövege vágólapra másolva!', 'success');
+                window.focus();
+                window.print();
             } catch (err) {
-                showToast('Nem sikerült a másolás.', 'warning');
+                showToast('Használd a böngésző Nyomtatás (Ctrl+P / Megosztás) menüjét!', 'warning');
             }
-            document.body.removeChild(textarea);
         }
 
         function exportToWordDoc() {
@@ -4398,7 +4269,7 @@
         }
 
         // ==========================================
-        // 11. TOAST ÉRTESÍTÉSEK
+        // 10. TOAST ÉRTESÍTÉSEK
         // ==========================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
