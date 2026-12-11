@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="hu" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kocsi felmérés – Professzionális Állapotfelmérő & Alku-kalkulátor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome ikonok -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        },
+                        slate: {
+                            850: '#172033',
+                            950: '#0a0f1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        // Kezdeti téma betöltése villanás nélkül
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('kocsi_felmeres_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        @page {
+            margin: 12mm;
+            size: auto;
+        }
+        @media print {
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #printable-report, #printable-report * {
+                visibility: visible;
+            }
+            #printable-report {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        .tap-btn {
+            transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+            touch-action: manipulation;
+        }
+        .tap-btn:active {
+            transform: scale(0.97);
+        }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white pb-20 lg:pb-0 transition-colors duration-200">
+
+    <!-- Fejléc -->
+    <header class="bg-slate-950 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logó -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center shadow-md shadow-brand-500/25 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-car-side text-white text-lg md:text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl md:text-2xl font-extrabold tracking-tight text-white block leading-none">
+                            Kocsi <span class="text-brand-500">felmérés</span>
+                        </span>
+                        <span class="text-[11px] text-slate-400 font-medium tracking-wider uppercase hidden sm:block mt-0.5">
+                            Állapotfelmérés, Hibaköltség & Alku-kalkulátor
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Téma váltó gomb (Asztali) -->
+                <div class="hidden md:flex items-center">
+                    <button type="button" onclick="toggleTheme()" aria-label="Világos / Sötét mód váltása"
+                        class="tap-btn px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-moon text-brand-400 dark:hidden"></i>
+                        <i class="fa-solid fa-sun text-amber-400 hidden dark:inline"></i>
+                        <span class="dark:hidden">Sötét mód</span>
+                        <span class="hidden dark:inline">Világos mód</span>
+                    </button>
+                </div>
+
+                <!-- Mobil téma gomb -->
+                <div class="flex items-center md:hidden">
+                    <button type="button" onclick="toggleTheme()" aria-label="Világos / Sötét mód váltása"
+                        class="tap-btn p-2.5 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 focus:outline-none">
+                        <i class="fa-solid fa-moon text-brand-400 dark:hidden text-base"></i>
+                        <i class="fa-solid fa-sun text-amber-400 hidden dark:inline text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero / Gyors műveleti sáv -->
+    <section class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-850 text-white py-7 md:py-10 border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold uppercase tracking-wider mb-2.5">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> Helyszíni használtautó-szemle
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+                        Minden hiba, javítási költség és alku egy helyen
+                    </h1>
+                    <p class="mt-2 text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Rögzítse a jármű adatait, válassza ki, hogy használ-e OBD diagnosztikát, pipálja ki a hibákat reális magyarországi javítási árakkal, és számolja ki azonnal az indokolt vételárat.
+                    </p>
+                </div>
+                <div class="shrink-0">
+                    <button type="button" id="reset-all-btn" onclick="handleResetAllClick(this)"
+                        class="tap-btn px-4 py-3 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Törlés (Új autó felmérése)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fő munkaterület -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- BAL OSZLOP: Űrlapok és Ellenőrzőlista (7/12) -->
+            <div class="lg:col-span-7 space-y-6 sm:space-y-8 no-print min-w-0">
+
+                <!-- 1. SZEKCIÓ: Jármű alapadatai (közvetlen bevitel + inline javaslatok) -->
+                <section id="jarmu-alapadatok" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-visible scroll-mt-24 transition-colors">
+                    <div class="bg-slate-900 dark:bg-slate-850 px-4 sm:px-6 py-4 rounded-t-2xl flex items-center justify-between gap-2 border-b border-transparent dark:border-slate-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold text-sm shrink-0">1</span>
+                            <h2 class="text-base sm:text-lg font-bold text-white truncate">Jármű alapadatai</h2>
+                        </div>
+                        <span class="text-xs text-slate-400 font-medium hidden sm:inline shrink-0">Közvetlen bevitel & gyorsválasztók</span>
+                    </div>
+
+                    <div class="p-4 sm:p-6 space-y-5 sm:space-y-6">
+                        <!-- Márka és Modell külön mezőként, legördülő listával -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                            <!-- Márka -->
+                            <div class="relative min-w-0" id="make-dropdown-wrapper">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="car-make" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                                        Márka <span class="text-brand-600 dark:text-brand-400">*</span>
+                                    </label>
+                                    <button type="button" id="toggle-all-makes-btn" onclick="toggleShowAllMakes()"
+                                        class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline decoration-brand-300 dark:decoration-brand-700 py-1 cursor-pointer">
+                                        Összes márka (85)
+                                    </button>
+                                </div>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-car"></i>
+                                    </span>
+                                    <input type="text" id="car-make" autocomplete="off"
+                                        placeholder="Írj be egy betűt (pl. V, M, O...)"
+                                        oninput="handleMakeInput(this.value)"
+                                        onfocus="handleMakeFocus()"
+                                        onkeydown="handleMakeKeydown(event)"
+                                        class="w-full pl-10 pr-16 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-slate-900 dark:text-white text-base sm:text-sm font-semibold focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                    <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-0.5">
+                                        <button type="button" onclick="clearField('car-make', 'make')" aria-label="Márka törlése"
+                                            class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                                            <i class="fa-solid fa-xmark text-xs"></i>
+                                        </button>
+                                        <button type="button" onclick="toggleMakeDropdown()" aria-label="Márka lista nyitása"
+                                            class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+                                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Legördülő márka lista -->
+                                <div id="make-dropdown" class="hidden absolute left-0 right-0 mt-1.5 z-30 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-h-60 overflow-y-auto py-1.5"></div>
+                            </div>
+
+                            <!-- Modell (különválasztva a motorizáltságtól, legördülő listával) -->
+                            <div class="relative min-w-0" id="model-dropdown-wrapper">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="car-model" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                                        Modell <span class="text-brand-600 dark:text-brand-400">*</span>
+                                    </label>
+                                    <span class="text-[11px] text-slate-400 font-medium truncate">pl. Golf 4, MX-5, Astra H</span>
+                                </div>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-tag"></i>
+                                    </span>
+                                    <input type="text" id="car-model" autocomplete="off"
+                                        placeholder="pl. Golf 4, Octavia, MX-5..."
+                                        oninput="handleModelInput(this.value)"
+                                        onfocus="handleModelFocus()"
+                                        onkeydown="handleModelKeydown(event)"
+                                        class="w-full pl-10 pr-16 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-slate-900 dark:text-white text-base sm:text-sm font-semibold focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                    <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-0.5">
+                                        <button type="button" onclick="clearField('car-model', 'model')" aria-label="Modell törlése"
+                                            class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                                            <i class="fa-solid fa-xmark text-xs"></i>
+                                        </button>
+                                        <button type="button" onclick="toggleModelDropdown()" aria-label="Modell lista nyitása"
+                                            class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+                                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Legördülő modell lista -->
+                                <div id="model-dropdown" class="hidden absolute left-0 right-0 mt-1.5 z-30 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-h-60 overflow-y-auto py-1.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- Motorizáltság (Közvetlenül a Márka és Modell alatt, legördülő listával) -->
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 relative" id="engine-dropdown-wrapper">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <label for="car-engine" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                                    Motorizáltság / Motorkód / Teljesítmény
+                                </label>
+                                <span id="engine-context-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                    Előbb válassz modellt
+                                </span>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-gears"></i>
+                                </span>
+                                <input type="text" id="car-engine" autocomplete="off" disabled
+                                    placeholder="Előbb válassz márkát és modellt..."
+                                    oninput="handleEngineInput(this.value)"
+                                    onfocus="handleEngineFocus()"
+                                    onkeydown="handleEngineKeydown(event)"
+                                    class="w-full pl-10 pr-16 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 text-base sm:text-sm font-semibold cursor-not-allowed focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-0.5">
+                                    <button type="button" id="clear-engine-btn" disabled onclick="clearField('car-engine', 'engine')" aria-label="Motorizáltság törlése"
+                                        class="p-2 text-slate-300 dark:text-slate-600 cursor-not-allowed">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                    <button type="button" id="toggle-engine-btn" disabled onclick="toggleEngineDropdown()" aria-label="Motor lista nyitása"
+                                        class="p-2 text-slate-300 dark:text-slate-600 cursor-not-allowed">
+                                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Dinamikus legördülő motorlista -->
+                            <div id="engine-dropdown" class="hidden absolute left-0 right-0 mt-1.5 z-30 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-h-60 overflow-y-auto py-1.5"></div>
+                        </div>
+
+                        <!-- Kivitel (Kattintható gombcsoport) -->
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
+                                Kivitel / Karosszéria típusa
+                            </label>
+                            <div id="body-style-group" class="flex flex-wrap gap-2">
+                                <!-- JS tölti be -->
+                            </div>
+                        </div>
+
+                        <!-- Üzemanyag (Kattintható gombcsoport) -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
+                                Üzemanyag / Hajtás <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(meghatározza a motorlistát)</span>
+                            </label>
+                            <div id="fuel-type-group" class="flex flex-wrap gap-2">
+                                <!-- JS tölti be -->
+                            </div>
+                        </div>
+
+                        <!-- Gyártási év, KM állás, Eredeti vételár -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <!-- Gyártási év -->
+                            <div>
+                                <label for="car-year" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                                    Gyártási év <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(szűri a motorokat)</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-regular fa-calendar"></i>
+                                    </span>
+                                    <input type="number" inputmode="numeric" id="car-year" min="1950" max="2027" placeholder="pl. 2002"
+                                        oninput="handleYearInput()"
+                                        class="w-full pl-10 pr-3 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-slate-900 dark:text-white text-base sm:text-sm font-semibold focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                </div>
+                            </div>
+
+                            <!-- Kilométeróra állás -->
+                            <div>
+                                <label for="car-mileage" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                                    Kilométeróra állás
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-gauge-high"></i>
+                                    </span>
+                                    <input type="text" inputmode="numeric" id="car-mileage" placeholder="pl. 215 000"
+                                        oninput="formatNumericField(this); updateAllCalculations()"
+                                        class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-slate-900 dark:text-white text-base sm:text-sm font-semibold focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-slate-400">km</span>
+                                </div>
+                            </div>
+
+                            <!-- Eredeti meghirdetett vételár -->
+                            <div>
+                                <label for="car-original-price" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                                    Eredeti vételár (Ft) <span class="text-brand-600 dark:text-brand-400">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-500">
+                                        <i class="fa-solid fa-coins"></i>
+                                    </span>
+                                    <input type="text" inputmode="numeric" id="car-original-price" placeholder="pl. 950 000"
+                                        oninput="formatNumericField(this); updateAllCalculations()"
+                                        class="w-full pl-10 pr-9 py-3 rounded-xl border-2 border-brand-200 dark:border-brand-500/40 bg-brand-50/30 dark:bg-brand-500/10 text-slate-900 dark:text-white text-base sm:text-sm font-bold focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-slate-500 dark:text-slate-400">Ft</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. SZEKCIÓ: Diagnosztikai eszköz (OBD scanner) választó -->
+                <section id="obd-valaszto" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden scroll-mt-24 transition-colors">
+                    <div class="bg-slate-900 dark:bg-slate-850 px-4 sm:px-6 py-4 flex items-center justify-between gap-2 border-b border-transparent dark:border-slate-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold text-sm shrink-0">2</span>
+                            <h2 class="text-base sm:text-lg font-bold text-white truncate">Diagnosztikai eszköz (OBD scanner)</h2>
+                        </div>
+                        <span class="text-xs text-brand-400 font-semibold hidden sm:inline shrink-0">Dinamikus ellenőrzőlista</span>
+                    </div>
+
+                    <div class="p-4 sm:p-6">
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+                            Válassza ki, hogy rendelkezik-e hibakód-olvasó (OBD2) diagnosztikával. Az ellenőrzőlista diagnosztikai lépései automatikusan ehhez igazodnak:
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Van OBD scanner -->
+                            <button type="button" id="btn-obd-yes" onclick="setObdMode(true)"
+                                class="tap-btn text-left p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5">
+                                <div id="icon-obd-yes" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg">
+                                    <i class="fa-solid fa-laptop-medical"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-sm sm:text-base leading-snug">
+                                        OBD scannerrel végzem a felmérést
+                                    </div>
+                                    <p class="text-xs mt-1 opacity-85 leading-relaxed">
+                                        DTC hibakódok, élő szenzoradatok (injektor, lambda, MAF, turbónyomás), ABS/ESP és Légzsák modulok kiolvasása.
+                                    </p>
+                                </div>
+                            </button>
+
+                            <!-- Nincs OBD scanner -->
+                            <button type="button" id="btn-obd-no" onclick="setObdMode(false)"
+                                class="tap-btn text-left p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5">
+                                <div id="icon-obd-no" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg">
+                                    <i class="fa-solid fa-eye"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-sm sm:text-base leading-snug">
+                                        OBD scanner nélkül végzem a felmérést
+                                    </div>
+                                    <p class="text-xs mt-1 opacity-85 leading-relaxed">
+                                        Gyújtás alatti műszerfali visszajelző teszt (Check Engine, ABS, Airbag), alapjárat, kartergáz és kipufogófüst vizsgálata.
+                                    </p>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- OBD2 DTC hibakód kereső és költségbecslő panel (csak OBD módban látható) -->
+                        <div id="obd-dtc-decoder-panel" class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <label for="obd-code-input" class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-terminal text-brand-500"></i>
+                                    Kiolvasott OBD hibakód (DTC) elemzése
+                                </label>
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                    Pl.: <button type="button" onclick="quickFillObdCode('P0420')" class="text-brand-600 dark:text-brand-400 hover:underline font-bold cursor-pointer">P0420</button>,
+                                    <button type="button" onclick="quickFillObdCode('P0300')" class="text-brand-600 dark:text-brand-400 hover:underline font-bold cursor-pointer">P0300</button>,
+                                    <button type="button" onclick="quickFillObdCode('P0171')" class="text-brand-600 dark:text-brand-400 hover:underline font-bold cursor-pointer">P0171</button>,
+                                    <button type="button" onclick="quickFillObdCode('P0299')" class="text-brand-600 dark:text-brand-400 hover:underline font-bold cursor-pointer">P0299</button>,
+                                    <button type="button" onclick="quickFillObdCode('P0401')" class="text-brand-600 dark:text-brand-400 hover:underline font-bold cursor-pointer">P0401</button>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-8 relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-barcode"></i>
+                                    </span>
+                                    <input type="text" id="obd-code-input" autocomplete="off"
+                                        placeholder="Írd be az OBD kódot (pl. P0301, P0420, P2002)..."
+                                        oninput="handleObdCodeInput(this.value)"
+                                        onkeydown="handleObdCodeKeydown(event)"
+                                        class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-slate-900 dark:text-white text-base sm:text-sm font-extrabold uppercase tracking-wide focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all">
+                                    <button type="button" onclick="clearObdCodeInput()" aria-label="OBD kód törlése"
+                                        class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 cursor-pointer">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <button type="button" onclick="addDecodedObdToDefects()"
+                                        class="tap-btn w-full h-full py-3.5 sm:py-3 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-plus"></i> Hozzáadás a hibákhoz
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Élő OBD hibakód diagnózis kártya -->
+                            <div id="obd-diagnosis-result" class="hidden mt-3.5 p-4 rounded-xl bg-slate-900 text-white border border-slate-800 shadow-inner"></div>
+
+                            <!-- Rögzített OBD hibakódok listája -->
+                        <div id="obd-recorded-list" class="mt-3 space-y-2"></div>
+                    </div>
+                </section>
+
+                <!-- ÚJ SZEKCIÓ: Képfeltöltés és AI képalapú hibakeresés -->
+                <section id="kep-elemzes" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden scroll-mt-24 transition-colors">
+                    <div class="bg-slate-900 dark:bg-slate-850 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-transparent dark:border-slate-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                                <i class="fa-solid fa-camera"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Fotók feltöltése & AI hibafelismerés</h2>
+                                <span class="text-[11px] text-slate-400 font-medium block truncate">Karosszéria, motortér, futómű vagy beltér képek elemzése</span>
+                            </div>
+                        </div>
+                        <span id="photo-count-badge" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-brand-400 font-semibold shrink-0">
+                            0 fotó csatolva
+                        </span>
+                    </div>
+
+                    <div class="p-4 sm:p-6 space-y-5">
+                        <!-- Feltöltő zóna -->
+                    <div class="p-4 sm:p-6 space-y-5">
+                        <div id="photo-dropzone"
+                            onclick="document.getElementById('car-photo-input').click()"
+                            ondragover="handlePhotoDragOver(event)"
+                            ondragleave="handlePhotoDragLeave(event)"
+                            ondrop="handlePhotoDrop(event)"
+                            class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 bg-slate-50/80 dark:bg-slate-800/50 hover:bg-brand-50/40 dark:hover:bg-brand-500/10 rounded-2xl p-5 sm:p-7 text-center cursor-pointer transition-all group">
+                            <input type="file" id="car-photo-input" accept="image/*" multiple class="hidden" onchange="handlePhotoFilesSelected(this.files)">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
+                                Kattints fotók kiválasztásához vagy húzd ide a képeket
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">
+                                Készíts fotót a rozsdásodásról, horpadásról, motortéri olajszivárgásról, féktárcsáról vagy gumiabroncsról – a rendszer minden eszközön azonnal kiértékeli a képet, és gyorsgombokkal segíti a hibarögzítést.
+                            </p>
+                            <div class="mt-3.5 inline-flex flex-wrap justify-center gap-2">
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs">
+                                    <i class="fa-solid fa-camera"></i> Fotó készítése / Tallózás
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Feltöltött képek galériája és egyéni elemzések -->
+                        <div id="uploaded-photos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- 3. SZEKCIÓ: Részletes átvizsgálási lista + Becsült javítási költség -->
+                <section id="ellenorzesi-lista" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 overflow-hidden scroll-mt-24 transition-colors">
+                    <div class="bg-slate-900 dark:bg-slate-850 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-transparent dark:border-slate-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold text-sm shrink-0">3</span>
+                            <div class="min-w-0">
+                                <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Mit kell átnézni? – Átvizsgálási lista</h2>
+                                <span id="vehicle-specific-subtitle" class="text-[11px] text-brand-400 font-medium hidden block truncate"></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="price-source-badge" class="hidden text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">
+                                <i class="fa-solid fa-rotate mr-1"></i>Frissített árak
+                            </span>
+                            <span id="evaluated-badge" class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold">
+                                0 / 23 pont értékelve
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-6 space-y-6 sm:space-y-8" id="checklist-categories-root">
+                        <!-- A kategóriák és ellenőrzési pontok dinamikusan renderelődnek ide -->
+                    </div>
+
+                    <!-- Egyedi, saját talált hiba + javítási költség hozzáadása -->
+                    <div class="p-4 sm:p-6 bg-slate-50 dark:bg-slate-850/60 border-t border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-brand-500"></i>
+                                Egyedi, saját talált hiba hozzáadása
+                            </h3>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Bármilyen egyéb észrevétel</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-6">
+                                <input type="text" id="custom-defect-name" placeholder="Hiba megnevezése (pl. Tetőkárpit lóg, pótkerék hiányzik)"
+                                    class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <div class="relative">
+                                    <input type="text" inputmode="numeric" id="custom-defect-cost" placeholder="Költség (pl. 25 000)"
+                                        oninput="formatNumericField(this)"
+                                        class="w-full pl-3.5 pr-8 py-3 sm:py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs font-bold text-slate-400">Ft</span>
+                                </div>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button type="button" onclick="addCustomDefect()"
+                                    class="tap-btn w-full h-full py-3 sm:py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-brand-500 hover:bg-slate-800 dark:hover:bg-brand-600 text-white font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-plus text-brand-400 dark:text-white"></i> Hozzáadás
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Rögzített egyedi hibák listája -->
+                        <div id="custom-defects-list" class="mt-4 space-y-2"></div>
+                    </div>
+
+                    <!-- Általános összefoglaló megjegyzés -->
+                    <div class="p-4 sm:p-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                        <label for="general-notes" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
+                            <i class="fa-solid fa-pen-to-square text-brand-500 mr-1.5"></i>
+                            Általános helyszíni megjegyzések, próbaút tapasztalatai
+                        </label>
+                        <textarea id="general-notes" rows="3" oninput="updateAllCalculations()"
+                            placeholder="Pl. Eladó nyitott az alkura, próbaúton egyenesfutás jó, hidegindítás elsőre sikerült..."
+                            class="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 text-slate-900 dark:text-white text-base sm:text-sm focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"></textarea>
+                    </div>
+                </section>
+            </div>
+
+            <!-- JOBB OSZLOP: Összesítő és Alku-kalkulátor panel (5/12) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6 min-w-0 scroll-mt-24" id="alku-osszesito">
+
+                <!-- NYOMTATHATÓ ÉS EXPORTÁLHATÓ JEGYZŐKÖNYV KÁRTYA -->
+                <div id="printable-report" class="bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+                    <!-- Fejléc -->
+                    <div class="bg-slate-950 text-white p-4 sm:p-6 border-b border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-400">
+                                <i class="fa-solid fa-file-contract"></i> Állapotfelmérő & Alku Jegyzőkönyv
+                            </span>
+                            <span id="report-timestamp" class="text-xs text-slate-400 font-mono"></span>
+                        </div>
+                        <h3 id="report-vehicle-name" class="text-lg sm:text-2xl font-extrabold text-white tracking-tight break-words">
+                            Nincs megadott jármű
+                        </h3>
+                        <p id="report-vehicle-engine" class="text-xs sm:text-sm font-semibold text-brand-400 mt-0.5 hidden break-words"></p>
+                        <p id="report-vehicle-meta" class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Adja meg a jármű adatait a bal oldali panelen
+                        </p>
+                    </div>
+
+                    <!-- Műszaki állapot pontszám + Alku-kalkulátor számok -->
+                    <div class="p-4 sm:p-6 bg-gradient-to-b from-slate-50 to-white dark:from-slate-850 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800 space-y-5">
+                        <!-- Állapot pontszám sor -->
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                                    Műszaki állapot pontszám
+                                </span>
+                                <div class="flex items-baseline gap-2 mt-0.5">
+                                    <span id="score-percent" class="text-4xl font-black text-slate-400 tracking-tight">--%</span>
+                                    <span id="score-detail" class="text-xs font-semibold text-slate-500 dark:text-slate-400">(0 pont)</span>
+                                </div>
+                            </div>
+
+                            <!-- Kör diagram -->
+                            <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                                    <path class="text-slate-200 dark:text-slate-700" stroke-width="3.8" stroke="currentColor" fill="none"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path id="score-circle-path" class="text-slate-300 dark:text-slate-600 transition-all duration-500"
+                                        stroke-dasharray="0, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <i id="score-center-icon" class="fa-solid fa-car text-slate-400 text-base absolute"></i>
+                            </div>
+                        </div>
+
+                        <!-- Pénzügyi / Alku kalkulátor blokk -->
+                        <div class="rounded-2xl bg-slate-900 dark:bg-slate-950 text-white p-4 sm:p-5 space-y-3 shadow-inner border border-transparent dark:border-slate-800">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <span class="text-slate-400">Eredeti meghirdetett ár:</span>
+                                <span id="calc-original-price" class="font-bold text-white">0 Ft</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <span class="text-slate-400">Becsült javítási költségek:</span>
+                                <span id="calc-repair-total" class="font-bold text-red-400">- 0 Ft</span>
+                            </div>
+                            <div class="border-t border-slate-800 pt-3 flex items-end justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-brand-400 block">
+                                        Javasolt reális vételár
+                                    </span>
+                                    <span id="calc-discount-badge" class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-500/20 text-brand-300">
+                                        Alku: 0 Ft (0%)
+                                    </span>
+                                </div>
+                                <div class="text-right">
+                                    <span id="calc-suggested-price" class="text-2xl sm:text-3xl font-black text-emerald-400 tracking-tight block leading-none">
+                                        0 Ft
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Szakértői szöveges minősítés -->
+                        <div id="verdict-banner" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                            <strong id="verdict-title" class="block text-slate-900 dark:text-white mb-0.5">Értékelésre vár</strong>
+                            <span id="verdict-text">Kezdje el a vizsgálati pontok értékelését a részletes összesítőhöz.</span>
+                        </div>
+                    </div>
+
+                    <!-- Talált hibák és javítási tételek tételes listája -->
+                    <div class="p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Talált hibák & Becsült javítási költségek
+                            </h4>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" id="clear-all-defects-btn" onclick="clearAllDefectsOnly()"
+                                    class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/60 hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors cursor-pointer no-print">
+                                    <i class="fa-solid fa-trash-can mr-1"></i>Összes törlése
+                                </button>
+                                <span id="defect-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                    0 tétel
+                                </span>
+                            </div>
+                        </div>
+
+                        <div id="report-defects-list" class="space-y-2 text-xs sm:text-sm">
+                            <p class="text-slate-400 italic text-xs py-2">Még nincs rögzített hiba vagy kopott alkatrész.</p>
+                        </div>
+
+                        <!-- Általános megjegyzések a jegyzőkönyvben -->
+                        <div id="report-notes-section" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                Helyszíni megjegyzések
+                            </h4>
+                            <p id="report-notes-content" class="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700 whitespace-pre-line break-words"></p>
+                        </div>
+
+                        <!-- Csatolt fotódokumentáció a jegyzőkönyvben -->
+                        <div id="report-photos-section" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                Csatolt helyszíni fotók
+                            </h4>
+                            <div id="report-photos-grid" class="grid grid-cols-3 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXPORT ÉS NYOMTATÁSI VEZÉRLŐPULT -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 no-print transition-colors">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Jegyzőkönyv & Adathordozhatóság
+                    </h4>
+
+                    <!-- Nyomtatás / PDF -->
+                    <button type="button" onclick="printReport()"
+                        class="tap-btn w-full py-3.5 px-4 rounded-xl bg-slate-900 dark:bg-brand-500 hover:bg-slate-800 dark:hover:bg-brand-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2.5 cursor-pointer">
+                        <i class="fa-solid fa-print text-brand-400 dark:text-white"></i>
+                        Nyomtatás / PDF mentés
+                    </button>
+
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1.5 pt-1">
+                        <i class="fa-solid fa-cloud-check text-emerald-500"></i>
+                        <span>Automatikus helyi mentés aktív – frissítéskor sem vesznek el az adatok.</span>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Mobil / Tablet lebegő gyors összesítő sáv (lg alatt látható) -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-950/95 backdrop-blur-md text-white border-t border-slate-800 px-3.5 py-2.5 shadow-2xl no-print">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-center shrink-0">
+                    <span class="text-[9px] uppercase tracking-wider text-slate-400 block leading-none">Állapot</span>
+                    <span id="mobile-bar-score" class="text-xs font-black text-slate-300">--%</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[10px] text-slate-400 truncate">
+                        Javítás: <span id="mobile-bar-repair" class="text-red-400 font-bold">0 Ft</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-extrabold text-emerald-400 truncate">
+                        Javasolt: <span id="mobile-bar-suggested">0 Ft</span>
+                    </div>
+                </div>
+            </div>
+            <a href="#alku-osszesito"
+                class="tap-btn shrink-0 px-3.5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Jegyzőkönyv</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Lábléc -->
+    <footer class="bg-slate-950 text-slate-400 py-8 mt-12 border-t border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-slate-200 font-semibold">
+                <i class="fa-solid fa-car-side text-brand-500"></i>
+                <span>Kocsi felmérés</span>
+                <span class="text-slate-700">|</span>
+                <span class="text-slate-400 font-normal">Állapotfelmérő és Alku-kalkulátor</span>
+            </div>
+            <p class="text-slate-500 text-center sm:text-right">
+                A becsült javítási költségek tájékoztató jellegű magyarországi átlagárak, minden tételnél szabadon módosíthatók.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. ADATBÁZIS: MÁRKÁK, MODELLEK, MOTOROK
+        // ==========================================
+        const MAKES_DB = [
+            "Volkswagen", "Opel", "Ford", "Suzuki", "Toyota", "Skoda", "Renault", "BMW", "Audi", "Mercedes-Benz",
+            "Mazda", "Honda", "Hyundai", "Kia", "Peugeot", "Citroen", "Fiat", "Seat", "Volvo", "Nissan",
+            "Dacia", "Mitsubishi", "Chevrolet", "Alfa Romeo", "Subaru", "Lexus", "Mini", "Jeep", "Land Rover",
+            "Porsche", "Smart", "Lancia", "Saab", "Chrysler", "Dodge", "Jaguar", "Infiniti", "SsangYong",
+            "Cupra", "DS", "MG", "BYD", "Tesla", "Daewoo", "Rover", "Lada", "Trabant", "Wartburg", "Zastava",
+            "Polski Fiat", "Moszkvics", "UAZ", "GAZ", "Isuzu", "Daihatsu", "Tata", "Mahindra", "Proton",
+            "Perodua", "Great Wall", "Haval", "Geely", "Chery", "NIO", "XPeng", "Polestar", "Lynk & Co",
+            "Abarth", "Maserati", "Ferrari", "Lamborghini", "Aston Martin", "Bentley", "Rolls-Royce",
+            "McLaren", "Lotus", "Caterham", "Morgan", "TVR", "Cadillac", "Buick", "GMC", "Lincoln", "Ram", "Pontiac"
+        ];
+
+        const MODELS_BY_MAKE = {
+            "Volkswagen": ["Golf 4", "Golf 5", "Golf 6", "Golf 7", "Golf 8", "Passat B5 / B5.5", "Passat B6", "Passat B7", "Passat B8", "Polo", "Tiguan", "Touran", "Caddy", "Transporter T4 / T5 / T6", "Bora", "Jetta", "Arteon", "Touareg", "Sharan", "Up!"],
+            "Opel": ["Astra G", "Astra H", "Astra J", "Astra K", "Corsa C", "Corsa D", "Corsa E", "Insignia A", "Insignia B", "Vectra B", "Vectra C", "Zafira A", "Zafira B", "Meriva A", "Meriva B", "Mokka", "Vivaro"],
+            "Ford": ["Focus Mk1", "Focus Mk2", "Focus Mk3", "Focus Mk4", "Fiesta", "Mondeo Mk3", "Mondeo Mk4", "Mondeo Mk5", "Kuga", "S-Max", "C-Max", "Galaxy", "Transit", "Puma", "Mustang"],
+            "Suzuki": ["Swift (2005-2010)", "Swift (2010-2017)", "Swift (2017+)", "SX4", "SX4 S-Cross", "Vitara", "Ignis", "Wagon R+", "Splash", "Baleno", "Jimny", "Grand Vitara"],
+            "Toyota": ["Corolla", "Yaris", "Auris", "Avensis", "RAV4", "Prius", "C-HR", "Camry", "Aygo", "Hilux", "Land Cruiser", "Verso"],
+            "Skoda": ["Octavia 1U", "Octavia 1Z", "Octavia 5E", "Octavia NX", "Fabia 1", "Fabia 2", "Fabia 3", "Superb 1", "Superb 2", "Superb 3", "Kodiaq", "Karoq", "Kamiq", "Rapid", "Yeti"],
+            "Renault": ["Megane 2", "Megane 3", "Megane 4", "Clio 2", "Clio 3", "Clio 4", "Clio 5", "Scenic 2", "Scenic 3", "Laguna 2", "Laguna 3", "Captur", "Kadjar", "Talisman", "Trafic", "Master"],
+            "BMW": ["3-as sorozat (E46)", "3-as sorozat (E90/E91)", "3-as sorozat (F30/F31)", "3-as sorozat (G20)", "5-ös sorozat (E39)", "5-ös sorozat (E60/E61)", "5-ös sorozat (F10/F11)", "5-ös sorozat (G30)", "1-es sorozat (E87/F20)", "X1", "X3", "X5"],
+            "Audi": ["A3 (8L)", "A3 (8P)", "A3 (8V)", "A4 (B6)", "A4 (B7)", "A4 (B8)", "A4 (B9)", "A6 (C5)", "A6 (C6)", "A6 (C7)", "A6 (C8)", "Q3", "Q5", "Q7", "TT"],
+            "Mercedes-Benz": ["C-osztály (W203)", "C-osztály (W204)", "C-osztály (W205)", "E-osztály (W211)", "E-osztály (W212)", "E-osztály (W213)", "A-osztály (W169/W176)", "B-osztály", "CLA", "GLA", "GLC", "Sprinter", "Vito"],
+            "Mazda": ["MX-5 (NA/NB)", "MX-5 (NC/ND)", "Mazda 3 (BK/BL)", "Mazda 3 (BM/BP)", "Mazda 6 (GG/GY)", "Mazda 6 (GH)", "Mazda 6 (GJ/GL)", "Mazda 2", "CX-3", "CX-5", "CX-30"],
+            "Honda": ["Civic 7. gen", "Civic 8. gen (UFO)", "Civic 9. gen", "Civic 10. gen", "Accord 7. gen", "Accord 8. gen", "Jazz", "CR-V", "HR-V"],
+            "Hyundai": ["i30", "i20", "i40", "Tucson", "Santa Fe", "Kona", "Ioniq", "Getz", "Accent"],
+            "Kia": ["Ceed", "Rio", "Sportage", "Sorento", "Picanto", "Stonic", "Niro", "Optima"],
+            "Peugeot": ["206", "207", "208", "307", "308", "407", "508", "2008", "3008", "5008", "Partner", "Boxer"],
+            "Citroen": ["C3", "C4", "C4 Picasso", "C5", "Berlingo", "Xsara Picasso", "C1", "Jumper"],
+            "Fiat": ["Punto / Grande Punto", "500", "Bravo", "Tipo", "Panda", "Doblo", "Ducato", "Stilo"],
+            "Seat": ["Leon 1M", "Leon 1P", "Leon 5F", "Ibiza", "Altea", "Toledo", "Ateca", "Alhambra"],
+            "Volvo": ["S40 / V50", "S60", "V60", "S80", "V70", "XC60", "XC90", "C30"],
+            "Nissan": ["Qashqai", "Juke", "X-Trail", "Micra", "Note", "Almera", "Leaf", "Navara"],
+            "Dacia": ["Duster", "Sandero", "Logan", "Lodgy", "Dokker", "Jogger", "Spring"]
+        };
+
+        const ENGINES_CATALOG = [
+            // Benzin
+            { name: "1.0 Szívóbenzin (60–75 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2026 },
+            { name: "1.0 TSI / EcoBoost / TCe Turbó (95–125 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2026 },
+            { name: "1.2 Szívóbenzin (60–86 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2020 },
+            { name: "1.2 TSI / PureTech / TCe Turbó (86–130 LE)", fuel: "Benzin", minYear: 2010, maxYear: 2026 },
+            { name: "1.3 / 1.33 Szívóbenzin VVT-i / M13A (86–101 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2020 },
+            { name: "1.4 Szívóbenzin 16V (75–100 LE)", fuel: "Benzin", minYear: 1996, maxYear: 2018 },
+            { name: "1.4 TSI / T-Jet / Boosterjet Turbó (122–150 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2026 },
+            { name: "1.5 Szívóbenzin / Skyactiv-G / VTEC (90–131 LE)", fuel: "Benzin", minYear: 2000, maxYear: 2026 },
+            { name: "1.5 TSI / EcoBoost / VTEC Turbo (130–182 LE)", fuel: "Benzin", minYear: 2016, maxYear: 2026 },
+            { name: "1.6 Szívóbenzin 8V / 16V (101–125 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2018 },
+            { name: "1.6 THP / GDI / T-GDI Turbó (135–204 LE)", fuel: "Benzin", minYear: 2008, maxYear: 2026 },
+            { name: "1.8 Szívóbenzin / i-VTEC / MX-5 (125–146 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2016 },
+            { name: "1.8 T / TSI / TFSI Turbó (150–180 LE)", fuel: "Benzin", minYear: 1997, maxYear: 2020 },
+            { name: "2.0 Szívóbenzin / Skyactiv-G (136–165 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
+            { name: "2.0 TSI / TFSI / EcoBoost Turbó (190–310 LE)", fuel: "Benzin", minYear: 2005, maxYear: 2026 },
+            { name: "2.5 / 3.0 Sor6 / V6 Benzin (170–340 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
+            // Dízel
+            { name: "1.3 CDTI / MultiJet Dízel (75–95 LE)", fuel: "Dízel", minYear: 2003, maxYear: 2019 },
+            { name: "1.4 TDI / HDi / D-4D Dízel (68–90 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2018 },
+            { name: "1.5 dCi / BlueHDi / TDCi Dízel (75–130 LE)", fuel: "Dízel", minYear: 2001, maxYear: 2026 },
+            { name: "1.6 TDI / HDi / CRDi / CDTI Dízel (90–136 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2024 },
+            { name: "1.7 CDTI / CRDi Dízel (80–141 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2019 },
+            { name: "1.9 TDI (ALH / ASV / PD TDI 90–150 LE)", fuel: "Dízel", minYear: 1996, maxYear: 2010 },
+            { name: "1.9 CDTI / JTD / dCi Dízel (100–150 LE)", fuel: "Dízel", minYear: 1999, maxYear: 2012 },
+            { name: "2.0 TDI (PD / Common Rail 110–190 LE)", fuel: "Dízel", minYear: 2003, maxYear: 2026 },
+            { name: "2.0 d / CDI / HDi / TDCi / Skyactiv-D (136–204 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2026 },
+            { name: "2.2 / 2.5 / 3.0 V6 / Sor6 Dízel (150–313 LE)", fuel: "Dízel", minYear: 1998, maxYear: 2026 },
+            // Hibrid
+            { name: "1.5 / 1.8 HSD Full Hybrid (Toyota/Lexus 100–140 LE)", fuel: "Hibrid", minYear: 2004, maxYear: 2026 },
+            { name: "2.0 / 2.5 Hybrid / e:HEV (184–222 LE)", fuel: "Hibrid", minYear: 2016, maxYear: 2026 },
+            { name: "1.4 / 1.6 / 2.0 Plug-in Hybrid (PHEV 204–300 LE)", fuel: "Hibrid", minYear: 2015, maxYear: 2026 },
+            // Elektromos
+            { name: "Elektromos hajtás (40–64 kWh akkumulátor)", fuel: "Elektromos", minYear: 2013, maxYear: 2026 },
+            { name: "Elektromos hajtás (75–100 kWh akkumulátor)", fuel: "Elektromos", minYear: 2016, maxYear: 2026 },
+            // Benzin + LPG
+            { name: "1.0 / 1.2 / 1.4 / 1.6 Benzin + LPG gázüzem", fuel: "Benzin + LPG", minYear: 1996, maxYear: 2026 }
+        ];
+
+        const BODY_STYLES = ["Ferdehátú", "Kombi", "Szedán", "SUV / Crossover", "Egyterű (MPV)", "Kupé / Kabrió", "Kishaszongépjármű"];
+        const FUEL_TYPES = ["Benzin", "Dízel", "Hibrid", "Elektromos", "Benzin + LPG"];
+
+        const DTC_DATABASE = {
+            "P0420": { title: "Katalizátor hatásfok küszöbérték alatt (1. bank)", severity: "Közepes / Magas", warnCost: 45000, badCost: 165000, desc: "Elöregedett katalizátor, hátsó lambdaszonda hiba vagy kipufogó tömítetlenség." },
+            "P0300": { title: "Véletlenszerű / több hengeres égéskimaradás", severity: "Magas", warnCost: 35000, badCost: 110000, desc: "Gyújtógyertyák, trafók, injektorok vagy kompresszióprobléma." },
+            "P0301": { title: "1. henger égéskimaradás észlelve", severity: "Közepes", warnCost: 22000, badCost: 65000, desc: "1. hengernél gyújtótrafó, gyertya vagy befecskendező szelep hiba." },
+            "P0302": { title: "2. henger égéskimaradás észlelve", severity: "Közepes", warnCost: 22000, badCost: 65000, desc: "2. hengernél gyújtótrafó, gyertya vagy befecskendező szelep hiba." },
+            "P0303": { title: "3. henger égéskimaradás észlelve", severity: "Közepes", warnCost: 22000, badCost: 65000, desc: "3. hengernél gyújtótrafó, gyertya vagy befecskendező szelep hiba." },
+            "P0304": { title: "4. henger égéskimaradás észlelve", severity: "Közepes", warnCost: 22000, badCost: 65000, desc: "4. hengernél gyújtótrafó, gyertya vagy befecskendező szelep hiba." },
+            "P0171": { title: "Túl szegény üzemanyag-keverék (1. bank)", severity: "Közepes", warnCost: 25000, badCost: 75000, desc: "Falslevegő szívás (repedt cső), koszos légtömegmérő (MAF) vagy gyenge AC pumpa." },
+            "P0172": { title: "Túl dús üzemanyag-keverék (1. bank)", severity: "Közepes", warnCost: 25000, badCost: 80000, desc: "Hibás lambdaszonda, vízhőfok-jeladó vagy csepegő injektor." },
+            "P0299": { title: "Turbófeltöltő alultöltés (alacsony töltőnyomás)", severity: "Magas", warnCost: 45000, badCost: 220000, desc: "Repedt turbócső, N75 nyomásszabályzó szelep vagy kopott turbófeltöltő." },
+            "P0234": { title: "Turbófeltöltő túltöltés", severity: "Magas", warnCost: 40000, badCost: 190000, desc: "Leragadt változó geometria (VNT) vagy hibás nyomásérzékelő." },
+            "P0401": { title: "EGR szelep elégtelen átáramlás", severity: "Közepes", warnCost: 35000, badCost: 95000, desc: "Kokszosodott, megszorult EGR szelep vagy eldugult visszavezető csatorna." },
+            "P2002": { title: "DPF részecskeszűrő hatásfok küszöb alatt", severity: "Magas", warnCost: 65000, badCost: 240000, desc: "Eltömődött részecskeszűrő vagy hibás nyomáskülönbség-érzékelő." },
+            "P0101": { title: "Légtömegmérő (MAF) tartomány/teljesítmény hiba", severity: "Alacsony / Közepes", warnCost: 20000, badCost: 55000, desc: "Szennyezett vagy hibás légtömegmérő szenzor, falslevegő." },
+            "P0016": { title: "Főtengely – vezérműtengely pozíció korreláció hiba", severity: "Kritikus", warnCost: 95000, badCost: 210000, desc: "Megnyúlt vezérműlánc, elugrott vezérlés vagy hibás VVT okoskerék." }
+        };
+
+        // ==========================================
+        // 2. ELLENŐRZŐLISTA TÉTELEK (23 PONT)
+        // ==========================================
+        const CHECKLIST_CATEGORIES = [
+            {
+                id: "cat_docs",
+                title: "1. Dokumentumok, előélet és azonosítók",
+                icon: "fa-file-shield",
+                items: [
+                    { id: "doc_vin", title: "Alvázszám (VIN) és motorszám egyezése", desc: "Forgalmi engedély, törzskönyv, szélvédő alatti és karosszériába ütött szám egyezősége, manipulációmentesség.", warnCost: 15000, badCost: 150000 },
+                    { id: "doc_history", title: "Szervizmúlt, JSZP lekérdezés és kulcsok", desc: "Valós futásteljesítmény igazolása, műszaki vizsga érvényessége, 2 db gyári kulcs megléte.", warnCost: 35000, badCost: 90000 }
+                ]
+            },
+            {
+                id: "cat_body",
+                title: "2. Karosszéria, fényezés és rozsdavédelem",
+                icon: "fa-car-burst",
+                items: [
+                    { id: "body_rust", title: "Küszöbök, sárvédőívek és alváz korróziója", desc: "Emelési pontok, hátsó sárvédőívek, ajtók alja, segédkeretek és futóműbekötések rozsdásodása.", warnCost: 65000, badCost: 185000 },
+                    { id: "body_paint", title: "Fényezés állapota, rétegvastagság, törésnyomok", desc: "Elemek közötti hézagok, színeltérés, korábbi gittelés vagy strukturális sérülés nyomai.", warnCost: 45000, badCost: 140000 },
+                    { id: "body_glass", title: "Szélvédő, üvegek és lámpatestek állapota", desc: "Kőfelverődések, repedések, bemattult fényszórók, beázás nyomai a csomagtérben.", warnCost: 25000, badCost: 85000 }
+                ]
+            },
+            {
+                id: "cat_engine",
+                title: "3. Motor, erőátvitel és kipufogórendszer",
+                icon: "fa-gears",
+                items: [
+                    { id: "eng_coldstart", title: "Hidegindítás, alapjárat és vezérlés hangja", desc: "Hideg motor indítása (nem melegítették elő!), lánccsörgés, hidrotőke-kopogás, egyenetlen járás.", warnCost: 55000, badCost: 165000 },
+                    { id: "eng_leaks", title: "Olaj- és hűtőfolyadék szivárgások", desc: "Szelepfedél, olajteknő, főtengely-szimering, vízpumpa és hűtőcsövek tömítettsége, tiszta kiegyenlítő tartály.", warnCost: 35000, badCost: 110000 },
+                    { id: "eng_timing", title: "Vezérléscsere esedékessége (szíj / lánc)", desc: "Ha nincs számlával igazolt friss csere, vásárlás után azonnal elvégzendő karbantartás.", warnCost: 85000, badCost: 155000 },
+                    { id: "eng_turbo_dpf", title: "Turbó, EGR, DPF / Katalizátor és kipufogó", desc: "Turbófütyülés, füstölés gázadáskor (kék/fekete/fehér füst), korom a kipufogóvégen, kifújás.", warnCost: 60000, badCost: 220000 },
+                    { id: "eng_clutch", title: "Kuplung, kettőstömegű lendkerék és váltó", desc: "Kuplung fogáspontja, csúszása, leállításkor csattanó lendkerék, váltó pontos kapcsolhatósága.", warnCost: 85000, badCost: 245000 }
+                ]
+            },
+            {
+                id: "cat_chassis",
+                title: "4. Futómű, fékrendszer és gumiabroncsok",
+                icon: "fa-circle-dot",
+                items: [
+                    { id: "chs_suspension", title: "Lengéscsillapítók, rugók, lengőkarok, szilentek", desc: "Kopogás úthibákon, olajos lengéscsillapító, törött spirálrugó, lógó gömbfejek.", warnCost: 45000, badCost: 125000 },
+                    { id: "chs_brakes", title: "Féktárcsák, fékbetétek és fékcsövek", desc: "Tárcsák vállasodása, rozsdásodása, betétek vastagsága, kézifék fogása, fékcsövek állapota.", warnCost: 45000, badCost: 98000 },
+                    { id: "chs_steering", title: "Kormánymű és kerékcsapágyak", desc: "Kormányholtjáték, szervószivattyú hangja, búgó kerékcsapágyak kanyarodáskor.", warnCost: 35000, badCost: 130000 },
+                    { id: "chs_tires", title: "Gumiabroncsok állapota, DOT szám, felnik", desc: "Profilmélység, félrekopás (futómű állítás szükségessége), repedezettség, második szett kerék.", warnCost: 40000, badCost: 115000 }
+                ]
+            },
+            {
+                id: "cat_diag",
+                title: "5. Elektronika és diagnosztika",
+                icon: "fa-microchip",
+                items: [
+                    {
+                        id: "diag_obd",
+                        titleObd: "OBD2 hibakódok, élő szenzoradatok és modulok",
+                        titleNoObd: "Műszerfali visszajelzők gyújtástesztje",
+                        descObd: "Motorvezérlő, ABS/ESP, Légzsák és komfort modulok kiolvasása, törlés utáni visszatérő hibák, korrekciós értékek.",
+                        descNoObd: "Gyújtás ráadásakor minden lámpa (Check Engine, ABS, Airbag, izzítás) felvillan, majd indítás után külön-külön elalszik.",
+                        warnCost: 30000,
+                        badCost: 110000
+                    },
+                    { id: "diag_battery", title: "Akkumulátor, generátor töltés és indítómotor", desc: "Töltőfeszültség (13.8–14.4V), akkumulátor kora és indítóképessége.", warnCost: 28000, badCost: 55000 },
+                    { id: "diag_ac", title: "Klímaberendezés és fűtés működése", desc: "Klímakompresszor kapcsolása, hideg levegő fújása, fűtőradiátor és ventilátor fokozatok.", warnCost: 30000, badCost: 115000 },
+                    { id: "diag_electrics", title: "Ablakemelők, központi zár, világítás, extrák", desc: "Összes kapcsoló, tükörállítás, ülésfűtés, tolatóradar, ablaktörlők és lámpák tesztje.", warnCost: 18000, badCost: 55000 }
+                ]
+            },
+            {
+                id: "cat_interior",
+                title: "6. Utastér és próbaút tapasztalatai",
+                icon: "fa-couch",
+                items: [
+                    { id: "int_wear", title: "Ülések, kormány, pedálok és tetőkárpit", desc: "Kopás aránya a km-órával, szakadások, lógó tetőkárpit, dohányfüst vagy dohos szag.", warnCost: 20000, badCost: 65000 },
+                    { id: "int_safety", title: "Biztonsági övek és légzsák burkolatok", desc: "Övek akadálymentes visszahúzása, gyártási dátumok egyezése, sértetlen műszerfal.", warnCost: 25000, badCost: 95000 },
+                    { id: "road_drive", title: "Próbaút: egyenesfutás, gyorsulás és fékezés", desc: "Kormány elhúzása, remegés fékezéskor vagy 100–130 km/h tempónál, megtorpanás gyorsításkor.", warnCost: 40000, badCost: 135000 }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. ALKALMAZÁS ÁLLAPOT (STATE)
+        // ==========================================
+        const STORAGE_KEY = 'kocsi_felmeres_state_v3';
+
+        let appState = {
+            make: '',
+            model: '',
+            engine: '',
+            bodyStyle: '',
+            fuel: '',
+            year: '',
+            mileage: '',
+            originalPrice: '',
+            hasObd: true,
+            evaluations: {}, // { itemId: { status: 'ok'|'warn'|'bad', cost: number, customCost: boolean, note: string } }
+            obdCodes: [],    // [{ code, title, cost, desc }]
+            customDefects: [], // [{ id, name, cost }]
+            photos: [],      // [{ id, name, dataUrl, analysis, presets }]
+            generalNotes: '',
+            showAllMakes: false,
+            dynamicPrices: {}
+        };
+
+        // ==========================================
+        // 4. INICIALIZÁLÁS ÉS MENTÉS
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderButtonGroups();
+            syncInputsFromState();
+            setObdMode(appState.hasObd, true);
+            renderRecordedObdList();
+            renderCustomDefects();
+            renderUploadedPhotos();
+            renderChecklist();
+            updateAllCalculations();
+            updateTimestamp();
+            setupOutsideClickHandlers();
+            setupAutoSaveListeners();
+            loadExternalPricesIfAvailable();
+        });
+
+        function saveState() {
+            try {
+                // Képekből csak a legfontosabb adatokat mentjük, hogy ne lépjük túl a localStorage kvótát
+                const stateToSave = {
+                    ...appState,
+                    photos: appState.photos.slice(0, 6)
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+            } catch (e) {
+                // Ha a képek miatt megtelt a tároló, képek nélkül mentjük az űrlapot
+                try {
+                    const fallbackState = { ...appState, photos: [] };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(fallbackState));
+                } catch (err) {}
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {}
+        }
+
+        async function loadExternalPricesIfAvailable() {
+            try {
+                const res = await fetch('./prices.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object') {
+                        appState.dynamicPrices = data;
+                        const badge = document.getElementById('price-source-badge');
+                        if (badge) badge.classList.remove('hidden');
+                        renderChecklist();
+                        updateAllCalculations();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function setupAutoSaveListeners() {
+            window.addEventListener('beforeunload', saveState);
+            setInterval(updateTimestamp, 30000);
+        }
+
+        // ==========================================
+        // 5. TÉMA VÁLTÁS ÉS NYOMTATÁS
+        // ==========================================
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('kocsi_felmeres_theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        function printReport() {
+            updateTimestamp();
+            const originalTitle = document.title;
+            document.title = '';
+            window.print();
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 300);
+        }
+
+        let resetConfirmTimeout = null;
+        function handleResetAllClick(btn) {
+            if (!btn.dataset.armed) {
+                btn.dataset.armed = 'true';
+                btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Biztosan törlöd az összes adatot? (Kattints újra)</span>';
+                btn.classList.remove('bg-red-500/15', 'text-red-200');
+                btn.classList.add('bg-red-600', 'text-white');
+                resetConfirmTimeout = setTimeout(() => {
+                    delete btn.dataset.armed;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i><span>Törlés (Új autó felmérése)</span>';
+                    btn.classList.add('bg-red-500/15', 'text-red-200');
+                    btn.classList.remove('bg-red-600', 'text-white');
+                }, 4000);
+                return;
+            }
+            clearTimeout(resetConfirmTimeout);
+            delete btn.dataset.armed;
+            btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i><span>Törlés (Új autó felmérése)</span>';
+            btn.classList.add('bg-red-500/15', 'text-red-200');
+            btn.classList.remove('bg-red-600', 'text-white');
+
+            appState = {
+                make: '',
+                model: '',
+                engine: '',
+                bodyStyle: '',
+                fuel: '',
+                year: '',
+                mileage: '',
+                originalPrice: '',
+                hasObd: true,
+                evaluations: {},
+                obdCodes: [],
+                customDefects: [],
+                photos: [],
+                generalNotes: '',
+                showAllMakes: false,
+                dynamicPrices: appState.dynamicPrices || {}
+            };
+            saveState();
+            renderButtonGroups();
+            syncInputsFromState();
+            setObdMode(true, true);
+            renderRecordedObdList();
+            renderCustomDefects();
+            renderUploadedPhotos();
+            renderChecklist();
+            updateAllCalculations();
+        }
+
+        // ==========================================
+        // 6. JÁRMŰ ALAPADATOK & LEGÖRDÜLŐ LISTÁK
+        // ==========================================
+        function syncInputsFromState() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val || '';
+            };
+            setVal('car-make', appState.make);
+            setVal('car-model', appState.model);
+            setVal('car-engine', appState.engine);
+            setVal('car-year', appState.year);
+            setVal('car-mileage', appState.mileage);
+            setVal('car-original-price', appState.originalPrice);
+            setVal('general-notes', appState.generalNotes);
+            updateEngineFieldAvailability();
+        }
+
+        function renderButtonGroups() {
+            const bodyGroup = document.getElementById('body-style-group');
+            if (bodyGroup) {
+                bodyGroup.innerHTML = BODY_STYLES.map(style => {
+                    const active = appState.bodyStyle === style;
+                    return `<button type="button" onclick="selectBodyStyle('${style}')"
+                        class="tap-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            active
+                                ? 'bg-brand-500 text-white border-brand-500 shadow-xs'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-brand-400'
+                        }">${style}</button>`;
+                }).join('');
+            }
+
+            const fuelGroup = document.getElementById('fuel-type-group');
+            if (fuelGroup) {
+                fuelGroup.innerHTML = FUEL_TYPES.map(fuel => {
+                    const active = appState.fuel === fuel;
+                    return `<button type="button" onclick="selectFuel('${fuel}')"
+                        class="tap-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            active
+                                ? 'bg-slate-900 dark:bg-brand-500 text-white border-slate-900 dark:border-brand-500 shadow-xs'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-brand-400'
+                        }">${fuel}</button>`;
+                }).join('');
+            }
+        }
+
+        function selectBodyStyle(style) {
+            appState.bodyStyle = appState.bodyStyle === style ? '' : style;
+            renderButtonGroups();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function selectFuel(fuel) {
+            appState.fuel = appState.fuel === fuel ? '' : fuel;
+            renderButtonGroups();
+            renderEngineDropdown(document.getElementById('car-engine')?.value || '');
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function handleYearInput() {
+            const el = document.getElementById('car-year');
+            appState.year = el ? el.value.trim() : '';
+            renderEngineDropdown(document.getElementById('car-engine')?.value || '');
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function clearField(inputId, fieldKey) {
+            const el = document.getElementById(inputId);
+            if (el) el.value = '';
+            appState[fieldKey] = '';
+            if (fieldKey === 'make') {
+                appState.model = '';
+                appState.engine = '';
+                const mEl = document.getElementById('car-model');
+                const eEl = document.getElementById('car-engine');
+                if (mEl) mEl.value = '';
+                if (eEl) eEl.value = '';
+            } else if (fieldKey === 'model') {
+                appState.engine = '';
+                const eEl = document.getElementById('car-engine');
+                if (eEl) eEl.value = '';
+            }
+            updateEngineFieldAvailability();
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        // Márka legördülő
+        function toggleShowAllMakes() {
+            appState.showAllMakes = !appState.showAllMakes;
+            const btn = document.getElementById('toggle-all-makes-btn');
+            if (btn) {
+                btn.textContent = appState.showAllMakes ? 'Népszerű márkák (25)' : `Összes márka (${MAKES_DB.length})`;
+            }
+            renderMakeDropdown(document.getElementById('car-make')?.value || '', true);
+        }
+
+        function handleMakeInput(val) {
+            appState.make = val.trim();
+            updateEngineFieldAvailability();
+            renderMakeDropdown(val, true);
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function handleMakeFocus() {
+            renderMakeDropdown(document.getElementById('car-make')?.value || '', true);
+        }
+
+        function toggleMakeDropdown() {
+            const dd = document.getElementById('make-dropdown');
+            if (!dd) return;
+            if (dd.classList.contains('hidden')) {
+                renderMakeDropdown(document.getElementById('car-make')?.value || '', true);
+            } else {
+                dd.classList.add('hidden');
+            }
+        }
+
+        function handleMakeKeydown(e) {
+            if (e.key === 'Escape') document.getElementById('make-dropdown')?.classList.add('hidden');
+        }
+
+        function renderMakeDropdown(query, show) {
+            const dd = document.getElementById('make-dropdown');
+            if (!dd) return;
+            const q = (query || '').trim().toLowerCase();
+            const sourceList = (appState.showAllMakes || q.length > 0) ? MAKES_DB : MAKES_DB.slice(0, 25);
+            const filtered = q ? sourceList.filter(m => m.toLowerCase().includes(q)) : sourceList;
+
+            if (!show || filtered.length === 0) {
+                dd.classList.add('hidden');
+                return;
+            }
+
+            dd.innerHTML = filtered.map(make => `
+                <button type="button" onclick="selectMake('${make.replace(/'/g, "\\'")}')"
+                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-between cursor-pointer">
+                    <span>${make}</span>
+                    ${appState.make === make ? '<i class="fa-solid fa-check text-brand-500 text-xs"></i>' : ''}
+                </button>
+            `).join('');
+            dd.classList.remove('hidden');
+        }
+
+        function selectMake(make) {
+            appState.make = make;
+            const input = document.getElementById('car-make');
+            if (input) input.value = make;
+            document.getElementById('make-dropdown')?.classList.add('hidden');
+            updateEngineFieldAvailability();
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+            const modelInput = document.getElementById('car-model');
+            if (modelInput) {
+                modelInput.focus();
+                renderModelDropdown('', true);
+            }
+        }
+
+        // Modell legördülő
+        function handleModelInput(val) {
+            appState.model = val.trim();
+            updateEngineFieldAvailability();
+            renderModelDropdown(val, true);
+            updateAllCalculations();
+            saveState();
+        }
+
+        function handleModelFocus() {
+            renderModelDropdown(document.getElementById('car-model')?.value || '', true);
+        }
+
+        function toggleModelDropdown() {
+            const dd = document.getElementById('model-dropdown');
+            if (!dd) return;
+            if (dd.classList.contains('hidden')) {
+                renderModelDropdown(document.getElementById('car-model')?.value || '', true);
+            } else {
+                dd.classList.add('hidden');
+            }
+        }
+
+        function handleModelKeydown(e) {
+            if (e.key === 'Escape') document.getElementById('model-dropdown')?.classList.add('hidden');
+        }
+
+        function renderModelDropdown(query, show) {
+            const dd = document.getElementById('model-dropdown');
+            if (!dd) return;
+            const matchedMake = Object.keys(MODELS_BY_MAKE).find(k => k.toLowerCase() === (appState.make || '').toLowerCase());
+            const list = matchedMake ? MODELS_BY_MAKE[matchedMake] : [];
+            const q = (query || '').trim().toLowerCase();
+            const filtered = q ? list.filter(m => m.toLowerCase().includes(q)) : list;
+
+            if (!show || filtered.length === 0) {
+                dd.classList.add('hidden');
+                return;
+            }
+
+            dd.innerHTML = filtered.map(model => `
+                <button type="button" onclick="selectModel('${model.replace(/'/g, "\\'")}')"
+                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-between cursor-pointer">
+                    <span>${model}</span>
+                    ${appState.model === model ? '<i class="fa-solid fa-check text-brand-500 text-xs"></i>' : ''}
+                </button>
+            `).join('');
+            dd.classList.remove('hidden');
+        }
+
+        function selectModel(model) {
+            appState.model = model;
+            const input = document.getElementById('car-model');
+            if (input) input.value = model;
+            document.getElementById('model-dropdown')?.classList.add('hidden');
+            updateEngineFieldAvailability();
+            updateAllCalculations();
+            saveState();
+        }
+
+        // Motor legördülő
+        function updateEngineFieldAvailability() {
+            const engineInput = document.getElementById('car-engine');
+            const clearBtn = document.getElementById('clear-engine-btn');
+            const toggleBtn = document.getElementById('toggle-engine-btn');
+            const badge = document.getElementById('engine-context-badge');
+            if (!engineInput) return;
+
+            const ready = Boolean((appState.make || '').trim() && (appState.model || '').trim());
+            engineInput.disabled = !ready;
+            if (clearBtn) clearBtn.disabled = !ready;
+            if (toggleBtn) toggleBtn.disabled = !ready;
+
+            if (ready) {
+                engineInput.placeholder = 'Válassz a listából vagy írd be (pl. 1.9 TDI 110 LE)...';
+                engineInput.classList.remove('bg-slate-100', 'dark:bg-slate-800/40', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed');
+                engineInput.classList.add('bg-slate-50/70', 'dark:bg-slate-800/80', 'text-slate-900', 'dark:text-white');
+                if (clearBtn) { clearBtn.classList.remove('text-slate-300', 'cursor-not-allowed'); clearBtn.classList.add('text-slate-400', 'hover:text-slate-600', 'cursor-pointer'); }
+                if (toggleBtn) { toggleBtn.classList.remove('text-slate-300', 'cursor-not-allowed'); toggleBtn.classList.add('text-slate-400', 'hover:text-slate-700', 'cursor-pointer'); }
+                if (badge) {
+                    badge.textContent = `${appState.make} ${appState.model}`;
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30';
+                }
+            } else {
+                engineInput.placeholder = 'Előbb válassz márkát és modellt...';
+                engineInput.classList.add('bg-slate-100', 'dark:bg-slate-800/40', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed');
+                engineInput.classList.remove('bg-slate-50/70', 'dark:bg-slate-800/80', 'text-slate-900', 'dark:text-white');
+                if (clearBtn) { clearBtn.classList.add('text-slate-300', 'cursor-not-allowed'); clearBtn.classList.remove('text-slate-400', 'hover:text-slate-600', 'cursor-pointer'); }
+                if (toggleBtn) { toggleBtn.classList.add('text-slate-300', 'cursor-not-allowed'); toggleBtn.classList.remove('text-slate-400', 'hover:text-slate-700', 'cursor-pointer'); }
+                if (badge) {
+                    badge.textContent = 'Előbb válassz modellt';
+                    badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
+                }
+            }
+        }
+
+        function handleEngineInput(val) {
+            appState.engine = val.trim();
+            renderEngineDropdown(val, true);
+            updateAllCalculations();
+            saveState();
+        }
+
+        function handleEngineFocus() {
+            renderEngineDropdown(document.getElementById('car-engine')?.value || '', true);
+        }
+
+        function toggleEngineDropdown() {
+            const dd = document.getElementById('engine-dropdown');
+            if (!dd) return;
+            if (dd.classList.contains('hidden')) {
+                renderEngineDropdown(document.getElementById('car-engine')?.value || '', true);
+            } else {
+                dd.classList.add('hidden');
+            }
+        }
+
+        function handleEngineKeydown(e) {
+            if (e.key === 'Escape') document.getElementById('engine-dropdown')?.classList.add('hidden');
+        }
+
+        function renderEngineDropdown(query, show) {
+            const dd = document.getElementById('engine-dropdown');
+            if (!dd) return;
+            const q = (query || '').trim().toLowerCase();
+            const yearNum = parseInt(appState.year, 10);
+
+            const filtered = ENGINES_CATALOG.filter(eng => {
+                if (appState.fuel && eng.fuel !== appState.fuel) return false;
+                if (!isNaN(yearNum) && yearNum >= 1950 && yearNum <= 2030) {
+                    if (yearNum < eng.minYear - 2 || yearNum > eng.maxYear + 2) return false;
+                }
+                if (q && !eng.name.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            if (!show || filtered.length === 0) {
+                dd.classList.add('hidden');
+                return;
+            }
+
+            dd.innerHTML = filtered.map(eng => `
+                <button type="button" onclick="selectEngine('${eng.name.replace(/'/g, "\\'")}', '${eng.fuel}')"
+                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-between gap-2 cursor-pointer">
+                    <span>${eng.name}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0">${eng.fuel}</span>
+                </button>
+            `).join('');
+            dd.classList.remove('hidden');
+        }
+
+        function selectEngine(engineName, fuel) {
+            appState.engine = engineName;
+            const input = document.getElementById('car-engine');
+            if (input) input.value = engineName;
+            if (!appState.fuel && fuel) {
+                appState.fuel = fuel;
+                renderButtonGroups();
+            }
+            document.getElementById('engine-dropdown')?.classList.add('hidden');
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function setupOutsideClickHandlers() {
+            document.addEventListener('click', (e) => {
+                if (!document.getElementById('make-dropdown-wrapper')?.contains(e.target)) {
+                    document.getElementById('make-dropdown')?.classList.add('hidden');
+                }
+                if (!document.getElementById('model-dropdown-wrapper')?.contains(e.target)) {
+                    document.getElementById('model-dropdown')?.classList.add('hidden');
+                }
+                if (!document.getElementById('engine-dropdown-wrapper')?.contains(e.target)) {
+                    document.getElementById('engine-dropdown')?.classList.add('hidden');
+                }
+            });
+        }
+
+        // ==========================================
+        // 7. OBD SCANNER MÓD & DTC KERESŐ
+        // ==========================================
+        function setObdMode(hasObd, skipSave = false) {
+            appState.hasObd = Boolean(hasObd);
+
+            const btnYes = document.getElementById('btn-obd-yes');
+            const btnNo = document.getElementById('btn-obd-no');
+            const iconYes = document.getElementById('icon-obd-yes');
+            const iconNo = document.getElementById('icon-obd-no');
+            const panel = document.getElementById('obd-dtc-decoder-panel');
+
+            const activeClasses = ['border-brand-500', 'bg-brand-50/60', 'dark:bg-brand-500/15', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+            const inactiveClasses = ['border-slate-200', 'dark:border-slate-700', 'bg-slate-50/60', 'dark:bg-slate-800/50', 'text-slate-600', 'dark:text-slate-400', 'hover:border-slate-300'];
+
+            if (btnYes && btnNo) {
+                if (appState.hasObd) {
+                    btnYes.classList.remove(...inactiveClasses);
+                    btnYes.classList.add(...activeClasses);
+                    btnNo.classList.remove(...activeClasses);
+                    btnNo.classList.add(...inactiveClasses);
+                    if (iconYes) iconYes.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-brand-500 text-white';
+                    if (iconNo) iconNo.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                } else {
+                    btnNo.classList.remove(...inactiveClasses);
+                    btnNo.classList.add(...activeClasses);
+                    btnYes.classList.remove(...activeClasses);
+                    btnYes.classList.add(...inactiveClasses);
+                    if (iconNo) iconNo.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-brand-500 text-white';
+                    if (iconYes) iconYes.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                }
+            }
+
+            if (panel) {
+                if (appState.hasObd) {
+                    panel.classList.remove('hidden');
+                } else {
+                    panel.classList.add('hidden');
+                }
+            }
+
+            renderChecklist();
+            if (!skipSave) saveState();
+        }
+
+        function decodeObdCode(rawCode) {
+            const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!code) return null;
+            if (DTC_DATABASE[code]) {
+                return { code, ...DTC_DATABASE[code] };
+            }
+            const prefix = code[0];
+            let systemName = 'Általános járműrendszer hibakód';
+            let defaultCost = 45000;
+            if (prefix === 'P') { systemName = 'Hajtáslánc / Motor / Váltó hibakód'; defaultCost = 55000; }
+            else if (prefix === 'C') { systemName = 'Futómű / ABS / ESP hibakód'; defaultCost = 45000; }
+            else if (prefix === 'B') { systemName = 'Karosszéria / Légzsák / Komfort modul hibakód'; defaultCost = 35000; }
+            else if (prefix === 'U') { systemName = 'CAN-busz / Kommunikációs hálózati hiba'; defaultCost = 40000; }
+
+            return {
+                code,
+                title: `${code} – ${systemName}`,
+                severity: 'Ellenőrzendő',
+                warnCost: Math.round(defaultCost * 0.6),
+                badCost: defaultCost,
+                desc: 'Gyártóspecifikus vagy általános diagnosztikai hibakód. Javasolt élőadat-ellenőrzés és célzott bemérés.'
+            };
+        }
+
+        function handleObdCodeInput(val) {
+            const resultBox = document.getElementById('obd-diagnosis-result');
+            if (!resultBox) return;
+            const info = decodeObdCode(val);
+            if (!info || info.code.length < 3) {
+                resultBox.classList.add('hidden');
+                return;
+            }
+            resultBox.innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-brand-500 text-white font-mono font-extrabold text-xs">${info.code}</span>
+                            <span class="font-bold text-sm text-white">${info.title}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${info.desc}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-[11px] text-slate-400 block">Becsült javítás:</span>
+                        <span class="text-sm font-extrabold text-brand-400">${formatFt(info.badCost)}</span>
+                    </div>
+                </div>
+            `;
+            resultBox.classList.remove('hidden');
+        }
+
+        function handleObdCodeKeydown(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addDecodedObdToDefects();
+            }
+        }
+
+        function quickFillObdCode(code) {
+            const input = document.getElementById('obd-code-input');
+            if (input) {
+                input.value = code;
+                handleObdCodeInput(code);
+            }
+        }
+
+        function clearObdCodeInput() {
+            const input = document.getElementById('obd-code-input');
+            if (input) input.value = '';
+            document.getElementById('obd-diagnosis-result')?.classList.add('hidden');
+        }
+
+        function addDecodedObdToDefects() {
+            const input = document.getElementById('obd-code-input');
+            if (!input) return;
+            const info = decodeObdCode(input.value);
+            if (!info || info.code.length < 3) return;
+
+            const existingIdx = appState.obdCodes.findIndex(item => item.code === info.code);
+            if (existingIdx === -1) {
+                appState.obdCodes.push({
+                    code: info.code,
+                    title: info.title,
+                    cost: info.badCost,
+                    desc: info.desc
+                });
+            }
+            clearObdCodeInput();
+            renderRecordedObdList();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function removeObdCode(code) {
+            appState.obdCodes = appState.obdCodes.filter(item => item.code !== code);
+            renderRecordedObdList();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function updateObdCodeCost(code, rawVal) {
+            const num = parseNumeric(rawVal);
+            const item = appState.obdCodes.find(i => i.code === code);
+            if (item) {
+                item.cost = num;
+                updateAllCalculations();
+                saveState();
+            }
+        }
+
+        function renderRecordedObdList() {
+            const list = document.getElementById('obd-recorded-list');
+            if (!list) return;
+            if (!appState.obdCodes || appState.obdCodes.length === 0) {
+                list.innerHTML = '';
+                return;
+            }
+            list.innerHTML = appState.obdCodes.map(item => `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-mono font-extrabold text-xs shrink-0">${item.code}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${item.title}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="relative w-28">
+                            <input type="text" inputmode="numeric" value="${formatNumberSpaces(item.cost)}"
+                                oninput="formatNumericField(this); updateObdCodeCost('${item.code}', this.value)"
+                                class="w-full pl-2.5 pr-6 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-right text-slate-900 dark:text-white">
+                            <span class="absolute inset-y-0 right-2 flex items-center text-[10px] font-bold text-slate-400">Ft</span>
+                        </div>
+                        <button type="button" onclick="removeObdCode('${item.code}')" aria-label="OBD kód törlése"
+                            class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 8. KÉPFELTÖLTÉS ÉS HELYI INTELLIGENS ELEMZÉS
+        // ==========================================
+        const PHOTO_QUICK_PRESETS = [
+            { label: "Rozsdásodás / Küszöb", cost: 95000 },
+            { label: "Fényezési hiba / Horpadás", cost: 65000 },
+            { label: "Olajszivárgás motortérben", cost: 55000 },
+            { label: "Kopott féktárcsa / betét", cost: 65000 },
+            { label: "Kopott / repedezett gumi", cost: 80000 },
+            { label: "Utastér kopás / sérülés", cost: 35000 }
+        ];
+
+        function handlePhotoDragOver(e) {
+            e.preventDefault();
+            document.getElementById('photo-dropzone')?.classList.add('border-brand-500', 'bg-brand-50/60');
+        }
+
+        function handlePhotoDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('photo-dropzone')?.classList.remove('border-brand-500', 'bg-brand-50/60');
+        }
+
+        function handlePhotoDrop(e) {
+            e.preventDefault();
+            document.getElementById('photo-dropzone')?.classList.remove('border-brand-500', 'bg-brand-50/60');
+            if (e.dataTransfer?.files) {
+                handlePhotoFilesSelected(e.dataTransfer.files);
+            }
+        }
+
+        function handlePhotoFilesSelected(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            Array.from(fileList).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    compressAndAnalyzeImage(ev.target.result, file.name);
+                };
+                reader.readAsDataURL(file);
+            });
+            const input = document.getElementById('car-photo-input');
+            if (input) input.value = '';
+        }
+
+        function compressAndAnalyzeImage(dataUrl, fileName) {
+            const img = new Image();
+            img.onload = () => {
+                const maxDim = 900;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+
+                // Helyi vizuális előszűrés (rozsda/vörösesbarna és sötét olajos tónusok aránya)
+                const imgData = ctx.getImageData(0, 0, w, h).data;
+                let rustPixels = 0;
+                let darkPixels = 0;
+                const step = 16;
+                let sampled = 0;
+                for (let i = 0; i < imgData.length; i += 4 * step) {
+                    const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+                    sampled++;
+                    if (r > 95 && r > g * 1.28 && g > b * 1.15 && r < 215) rustPixels++;
+                    if (r < 48 && g < 48 && b < 48) darkPixels++;
+                }
+                const rustRatio = sampled ? (rustPixels / sampled) : 0;
+                const darkRatio = sampled ? (darkPixels / sampled) : 0;
+
+                let analysisText = 'Kép rögzítve. Válassz gyorshibát alább, ha sérülés látható rajta.';
+                if (rustRatio > 0.14) {
+                    analysisText = 'Figyelem: Vörösesbarna / oxidációs tónusok észlelhetők – ellenőrizd a korróziót!';
+                } else if (darkRatio > 0.42) {
+                    analysisText = 'Motortéri / sötét környezet érzékelve – ellenőrizd az olaj- és folyadéknyomokat!';
+                }
+
+                const compressedUrl = canvas.toDataURL('image/jpeg', 0.72);
+                appState.photos.push({
+                    id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name: fileName || 'Helyszíni fotó',
+                    dataUrl: compressedUrl,
+                    analysis: analysisText
+                });
+
+                renderUploadedPhotos();
+                updateAllCalculations();
+                saveState();
+            };
+            img.src = dataUrl;
+        }
+
+        function removePhoto(photoId) {
+            appState.photos = appState.photos.filter(p => p.id !== photoId);
+            renderUploadedPhotos();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function addQuickPresetToPhoto(label, cost) {
+            appState.customDefects.push({
+                id: 'cd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: `Fotón rögzített hiba: ${label}`,
+                cost: cost
+            });
+            renderCustomDefects();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function renderUploadedPhotos() {
+            const grid = document.getElementById('uploaded-photos-grid');
+            const badge = document.getElementById('photo-count-badge');
+            if (badge) {
+                badge.textContent = `${appState.photos.length} fotó csatolva`;
+            }
+            if (!grid) return;
+
+            if (appState.photos.length === 0) {
+                grid.innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = appState.photos.map(photo => `
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 overflow-hidden flex flex-col">
+                    <div class="relative h-40 bg-slate-900">
+                        <img src="${photo.dataUrl}" alt="${photo.name}" class="w-full h-full object-cover">
+                        <button type="button" onclick="removePhoto('${photo.id}')" aria-label="Fotó törlése"
+                            class="absolute top-2 right-2 w-8 h-8 rounded-xl bg-slate-950/80 hover:bg-red-600 text-white flex items-center justify-center shadow-md cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${photo.name}</div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${photo.analysis}</p>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Gyors hibafelvétel a fotóról:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${PHOTO_QUICK_PRESETS.map(p => `
+                                    <button type="button" onclick="addQuickPresetToPhoto('${p.label}', ${p.cost})"
+                                        class="tap-btn px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-[10px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                        + ${p.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 9. ELLENŐRZŐLISTA & ÁRKALKULÁCIÓ
+        // ==========================================
+        function getAdjustedItemCosts(item) {
+            let warn = item.warnCost;
+            let bad = item.badCost;
+
+            if (appState.dynamicPrices) {
+                if (typeof appState.dynamicPrices[`${item.id}_warn`] === 'number') warn = appState.dynamicPrices[`${item.id}_warn`];
+                if (typeof appState.dynamicPrices[`${item.id}_bad`] === 'number') bad = appState.dynamicPrices[`${item.id}_bad`];
+            }
+
+            const premiumMakes = ['BMW', 'Audi', 'Mercedes-Benz', 'Volvo', 'Lexus', 'Porsche', 'Land Rover', 'Jaguar'];
+            const isPremium = premiumMakes.some(m => m.toLowerCase() === (appState.make || '').trim().toLowerCase());
+            const multiplier = isPremium ? 1.35 : 1.0;
+
+            return {
+                warn: Math.round((warn * multiplier) / 1000) * 1000,
+                bad: Math.round((bad * multiplier) / 1000) * 1000
+            };
+        }
+
+        function getActiveChecklistItems() {
+            const items = [];
+            CHECKLIST_CATEGORIES.forEach(cat => {
+                cat.items.forEach(item => {
+                    const title = item.id === 'diag_obd'
+                        ? (appState.hasObd ? item.titleObd : item.titleNoObd)
+                        : item.title;
+                    const desc = item.id === 'diag_obd'
+                        ? (appState.hasObd ? item.descObd : item.descNoObd)
+                        : item.desc;
+                    items.push({ ...item, displayTitle: title, displayDesc: desc, categoryTitle: cat.title });
+                });
+            });
+            return items;
+        }
+
+        function toggleItemStatus(itemId, status) {
+            const current = appState.evaluations[itemId];
+            if (current && current.status === status) {
+                delete appState.evaluations[itemId];
+            } else {
+                const item = getActiveChecklistItems().find(i => i.id === itemId);
+                const costs = item ? getAdjustedItemCosts(item) : { warn: 30000, bad: 80000 };
+                let nextCost = 0;
+                if (status === 'warn') {
+                    nextCost = (current && current.customCost) ? current.cost : costs.warn;
+                } else if (status === 'bad') {
+                    nextCost = (current && current.customCost) ? current.cost : costs.bad;
+                }
+                appState.evaluations[itemId] = {
+                    status,
+                    cost: nextCost,
+                    customCost: current ? Boolean(current.customCost && status !== 'ok') : false,
+                    note: current ? (current.note || '') : ''
+                };
+            }
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function clearItemEvaluation(itemId) {
+            delete appState.evaluations[itemId];
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function updateItemCost(itemId, rawVal) {
+            const num = parseNumeric(rawVal);
+            if (!appState.evaluations[itemId]) return;
+            appState.evaluations[itemId].cost = num;
+            appState.evaluations[itemId].customCost = true;
+            updateAllCalculations();
+            saveState();
+        }
+
+        function updateItemNote(itemId, noteText) {
+            if (!appState.evaluations[itemId]) return;
+            appState.evaluations[itemId].note = noteText;
+            updateAllCalculations();
+            saveState();
+        }
+
+        function renderChecklist() {
+            const root = document.getElementById('checklist-categories-root');
+            if (!root) return;
+
+            const subtitle = document.getElementById('vehicle-specific-subtitle');
+            if (subtitle) {
+                const vehicleLabel = [appState.year, appState.make, appState.model, appState.engine].filter(Boolean).join(' ');
+                if (vehicleLabel) {
+                    subtitle.textContent = `Aktív jármű: ${vehicleLabel}`;
+                    subtitle.classList.remove('hidden');
+                } else {
+                    subtitle.classList.add('hidden');
+                }
+            }
+
+            root.innerHTML = CHECKLIST_CATEGORIES.map(cat => {
+                const itemsHtml = cat.items.map(item => {
+                    const title = item.id === 'diag_obd'
+                        ? (appState.hasObd ? item.titleObd : item.titleNoObd)
+                        : item.title;
+                    const desc = item.id === 'diag_obd'
+                        ? (appState.hasObd ? item.descObd : item.descNoObd)
+                        : item.desc;
+                    const evalData = appState.evaluations[item.id];
+                    const status = evalData ? evalData.status : null;
+                    const costs = getAdjustedItemCosts(item);
+
+                    let cardBorder = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
+                    if (status === 'ok') cardBorder = 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/30 dark:bg-emerald-950/20';
+                    else if (status === 'warn') cardBorder = 'border-amber-300 dark:border-amber-700/70 bg-amber-50/40 dark:bg-amber-950/20';
+                    else if (status === 'bad') cardBorder = 'border-red-300 dark:border-red-700/70 bg-red-50/40 dark:bg-red-950/20';
+
+                    return `
+                        <div class="p-3.5 sm:p-4 rounded-2xl border ${cardBorder} transition-all">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${title}</h4>
+                                        ${status ? `
+                                            <button type="button" onclick="clearItemEvaluation('${item.id}')" title="Értékelés visszavonása"
+                                                class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
+                                                <i class="fa-solid fa-rotate-left text-xs"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${desc}</p>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="toggleItemStatus('${item.id}', 'ok')"
+                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 cursor-pointer ${
+                                            status === 'ok'
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                                        }">
+                                        <i class="fa-solid fa-check"></i> Rendben
+                                    </button>
+                                    <button type="button" onclick="toggleItemStatus('${item.id}', 'warn')"
+                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 cursor-pointer ${
+                                            status === 'warn'
+                                                ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                                        }">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> Figyelem
+                                    </button>
+                                    <button type="button" onclick="toggleItemStatus('${item.id}', 'bad')"
+                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 cursor-pointer ${
+                                            status === 'bad'
+                                                ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-red-400'
+                                        }">
+                                        <i class="fa-solid fa-xmark"></i> Hibás
+                                    </button>
+                                </div>
+                            </div>
+
+                            ${(status === 'warn' || status === 'bad') ? `
+                                <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                                    <div class="sm:col-span-5">
+                                        <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+                                            Javítási költség (Alap: ${formatFt(status === 'warn' ? costs.warn : costs.bad)})
+                                        </label>
+                                        <div class="relative">
+                                            <input type="text" inputmode="numeric" value="${formatNumberSpaces(evalData.cost)}"
+                                                oninput="formatNumericField(this); updateItemCost('${item.id}', this.value)"
+                                                class="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                            <span class="absolute inset-y-0 right-3 flex items-center text-xs font-bold text-slate-400">Ft</span>
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-6">
+                                        <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+                                            Pontosítás / Megjegyzés a hibához
+                                        </label>
+                                        <input type="text" value="${(evalData.note || '').replace(/"/g, '&quot;')}"
+                                            placeholder="Pl. Bal első sárvédőív rozsdás..."
+                                            oninput="updateItemNote('${item.id}', this.value)"
+                                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    </div>
+                                    <div class="sm:col-span-1 flex justify-end sm:pt-4">
+                                        <button type="button" onclick="clearItemEvaluation('${item.id}')" title="Hiba törlése"
+                                            class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="space-y-3">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
+                            <i class="fa-solid ${cat.icon} text-brand-500"></i>
+                            <span>${cat.title}</span>
+                        </h3>
+                        <div class="space-y-2.5">${itemsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Egyedi hibák
+        function addCustomDefect() {
+            const nameInput = document.getElementById('custom-defect-name');
+            const costInput = document.getElementById('custom-defect-cost');
+            const name = (nameInput?.value || '').trim();
+            const cost = parseNumeric(costInput?.value || '0');
+            if (!name) return;
+
+            appState.customDefects.push({
+                id: 'cd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name,
+                cost
+            });
+            if (nameInput) nameInput.value = '';
+            if (costInput) costInput.value = '';
+            renderCustomDefects();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function removeCustomDefect(id) {
+            appState.customDefects = appState.customDefects.filter(d => d.id !== id);
+            renderCustomDefects();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function updateCustomDefectCost(id, rawVal) {
+            const item = appState.customDefects.find(d => d.id === id);
+            if (item) {
+                item.cost = parseNumeric(rawVal);
+                updateAllCalculations();
+                saveState();
+            }
+        }
+
+        function renderCustomDefects() {
+            const list = document.getElementById('custom-defects-list');
+            if (!list) return;
+            if (!appState.customDefects || appState.customDefects.length === 0) {
+                list.innerHTML = '';
+                return;
+            }
+            list.innerHTML = appState.customDefects.map(d => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${d.name}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="relative w-28">
+                            <input type="text" inputmode="numeric" value="${formatNumberSpaces(d.cost)}"
+                                oninput="formatNumericField(this); updateCustomDefectCost('${d.id}', this.value)"
+                                class="w-full pl-2.5 pr-6 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-xs font-bold text-right text-slate-900 dark:text-white">
+                            <span class="absolute inset-y-0 right-2 flex items-center text-[10px] font-bold text-slate-400">Ft</span>
+                        </div>
+                        <button type="button" onclick="removeCustomDefect('${d.id}')" aria-label="Egyedi hiba törlése"
+                            class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearAllDefectsOnly() {
+            Object.keys(appState.evaluations).forEach(key => {
+                if (appState.evaluations[key]?.status !== 'ok') {
+                    delete appState.evaluations[key];
+                }
+            });
+            appState.obdCodes = [];
+            appState.customDefects = [];
+            renderRecordedObdList();
+            renderCustomDefects();
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        // ==========================================
+        // 10. ÖSSZESÍTÉS, ALKU-KALKULÁTOR ÉS SEGÉDFÜGGVÉNYEK
+        // ==========================================
+        function updateAllCalculations() {
+            // Szinkronizálás a mezőkből
+            appState.mileage = document.getElementById('car-mileage')?.value || appState.mileage;
+            appState.originalPrice = document.getElementById('car-original-price')?.value || appState.originalPrice;
+            appState.generalNotes = document.getElementById('general-notes')?.value || '';
+
+            const allItems = getActiveChecklistItems();
+            let evaluatedCount = 0;
+            let earnedPoints = 0;
+            let repairTotal = 0;
+            const defectRows = [];
+
+            allItems.forEach(item => {
+                const ev = appState.evaluations[item.id];
+                if (!ev) return;
+                evaluatedCount++;
+                if (ev.status === 'ok') {
+                    earnedPoints += 2;
+                } else if (ev.status === 'warn') {
+                    earnedPoints += 1;
+                    repairTotal += (ev.cost || 0);
+                    defectRows.push({
+                        type: 'eval',
+                        id: item.id,
+                        status: 'warn',
+                        title: item.displayTitle,
+                        note: ev.note,
+                        cost: ev.cost || 0
+                    });
+                } else if (ev.status === 'bad') {
+                    repairTotal += (ev.cost || 0);
+                    defectRows.push({
+                        type: 'eval',
+                        id: item.id,
+                        status: 'bad',
+                        title: item.displayTitle,
+                        note: ev.note,
+                        cost: ev.cost || 0
+                    });
+                }
+            });
+
+            (appState.obdCodes || []).forEach(obd => {
+                repairTotal += (obd.cost || 0);
+                defectRows.push({
+                    type: 'obd',
+                    id: obd.code,
+                    status: 'bad',
+                    title: `OBD [${obd.code}]: ${obd.title}`,
+                    note: '',
+                    cost: obd.cost || 0
+                });
+            });
+
+            (appState.customDefects || []).forEach(cd => {
+                repairTotal += (cd.cost || 0);
+                defectRows.push({
+                    type: 'custom',
+                    id: cd.id,
+                    status: 'bad',
+                    title: cd.name,
+                    note: '',
+                    cost: cd.cost || 0
+                });
+            });
+
+            // Értékeltség jelvény
+            const evalBadge = document.getElementById('evaluated-badge');
+            if (evalBadge) {
+                evalBadge.textContent = `${evaluatedCount} / ${allItems.length} pont értékelve`;
+            }
+
+            // Jármű név és meta a jegyzőkönyvben
+            const nameEl = document.getElementById('report-vehicle-name');
+            const engineEl = document.getElementById('report-vehicle-engine');
+            const metaEl = document.getElementById('report-vehicle-meta');
+
+            const titleParts = [appState.year, appState.make, appState.model].filter(Boolean);
+            if (nameEl) {
+                nameEl.textContent = titleParts.length > 0 ? titleParts.join(' ') : 'Nincs megadott jármű';
+            }
+            if (engineEl) {
+                if (appState.engine) {
+                    engineEl.textContent = appState.engine;
+                    engineEl.classList.remove('hidden');
+                } else {
+                    engineEl.classList.add('hidden');
+                }
+            }
+            if (metaEl) {
+                const metaParts = [];
+                if (appState.bodyStyle) metaParts.push(appState.bodyStyle);
+                if (appState.fuel) metaParts.push(appState.fuel);
+                if (appState.mileage) metaParts.push(`${appState.mileage} km`);
+                metaEl.textContent = metaParts.length > 0 ? metaParts.join(' • ') : 'Adja meg a jármű adatait a bal oldali panelen';
+            }
+
+            // Pontszám és kördiagram
+            const maxPoints = evaluatedCount * 2;
+            const percent = evaluatedCount > 0 ? Math.round((earnedPoints / maxPoints) * 100) : null;
+            const scorePercentEl = document.getElementById('score-percent');
+            const scoreDetailEl = document.getElementById('score-detail');
+            const scoreCircle = document.getElementById('score-circle-path');
+            const mobileScore = document.getElementById('mobile-bar-score');
+            const verdictTitle = document.getElementById('verdict-title');
+            const verdictText = document.getElementById('verdict-text');
+
+            if (percent === null) {
+                if (scorePercentEl) { scorePercentEl.textContent = '--%'; scorePercentEl.className = 'text-4xl font-black text-slate-400 tracking-tight'; }
+                if (scoreDetailEl) scoreDetailEl.textContent = '(0 pont)';
+                if (scoreCircle) { scoreCircle.setAttribute('stroke-dasharray', '0, 100'); scoreCircle.className = 'text-slate-300 dark:text-slate-600 transition-all duration-500'; }
+                if (mobileScore) mobileScore.textContent = '--%';
+                if (verdictTitle) verdictTitle.textContent = 'Értékelésre vár';
+                if (verdictText) verdictText.textContent = 'Kezdje el a vizsgálati pontok értékelését a részletes összesítőhöz.';
+            } else {
+                let colorClass = 'text-emerald-500';
+                let vTitle = 'Kiváló / Megkímélt műszaki állapot';
+                let vDesc = 'A jármű az átvizsgált pontok alapján jó műszaki állapotban van, csak kisebb alkura vagy szokásos szervizre van szükség.';
+                if (percent < 50) {
+                    colorClass = 'text-red-500';
+                    vTitle = 'Magas kockázat / Jelentős ráfordítás szükséges';
+                    vDesc = 'Több komoly hiba vagy elhanyagolt karbantartás található. Csak jelentős árengedménnyel ajánlott megvásárolni.';
+                } else if (percent < 80) {
+                    colorClass = 'text-amber-500';
+                    vTitle = 'Átlagos állapot / Alkuképes tételekkel';
+                    vDesc = 'Vannak kopó-fogyó vagy javítandó tételek, amelyek költsége kiváló alapot ad a helyszíni alkuhoz.';
+                }
+                if (scorePercentEl) { scorePercentEl.textContent = `${percent}%`; scorePercentEl.className = `text-4xl font-black ${colorClass} tracking-tight`; }
+                if (scoreDetailEl) scoreDetailEl.textContent = `(${earnedPoints} / ${maxPoints} pont)`;
+                if (scoreCircle) { scoreCircle.setAttribute('stroke-dasharray', `${percent}, 100`); scoreCircle.className = `${colorClass} transition-all duration-500`; }
+                if (mobileScore) mobileScore.textContent = `${percent}%`;
+                if (verdictTitle) verdictTitle.textContent = vTitle;
+                if (verdictText) verdictText.textContent = vDesc;
+            }
+
+            // Pénzügyi / Alku kalkuláció
+            const origPrice = parseNumeric(appState.originalPrice);
+            const suggestedPrice = Math.max(0, origPrice - repairTotal);
+            const discountAmount = origPrice > 0 ? Math.min(origPrice, repairTotal) : repairTotal;
+            const discountPct = origPrice > 0 ? Math.round((discountAmount / origPrice) * 100) : 0;
+
+            const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+            setTxt('calc-original-price', formatFt(origPrice));
+            setTxt('calc-repair-total', `- ${formatFt(repairTotal)}`);
+            setTxt('calc-suggested-price', formatFt(suggestedPrice));
+            setTxt('calc-discount-badge', `Alku: ${formatFt(discountAmount)} (${discountPct}%)`);
+            setTxt('mobile-bar-repair', formatFt(repairTotal));
+            setTxt('mobile-bar-suggested', formatFt(suggestedPrice));
+
+            // Hibák listája a jegyzőkönyvben
+            const defectsListEl = document.getElementById('report-defects-list');
+            const countBadgeEl = document.getElementById('defect-count-badge');
+            const clearAllBtn = document.getElementById('clear-all-defects-btn');
+
+            if (countBadgeEl) countBadgeEl.textContent = `${defectRows.length} tétel`;
+            if (clearAllBtn) {
+                if (defectRows.length > 0) clearAllBtn.classList.remove('hidden');
+                else clearAllBtn.classList.add('hidden');
+            }
+
+            if (defectsListEl) {
+                if (defectRows.length === 0) {
+                    defectsListEl.innerHTML = '<p class="text-slate-400 italic text-xs py-2">Még nincs rögzített hiba vagy kopott alkatrész.</p>';
+                } else {
+                    defectsListEl.innerHTML = defectRows.map(row => {
+                        const removeAction = row.type === 'eval'
+                            ? `clearItemEvaluation('${row.id}')`
+                            : row.type === 'obd'
+                                ? `removeObdCode('${row.id}')`
+                                : `removeCustomDefect('${row.id}')`;
+                        const badgeClass = row.status === 'warn'
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                            : 'bg-red-500/15 text-red-600 dark:text-red-400';
+                        const badgeText = row.status === 'warn' ? 'Figyelem' : 'Hibás';
+
+                        return `
+                            <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeClass}">${badgeText}</span>
+                                        <span class="font-bold text-slate-800 dark:text-slate-100 text-xs leading-snug">${row.title}</span>
+                                    </div>
+                                    ${row.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${row.note}</p>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="font-extrabold text-xs text-slate-900 dark:text-white">${formatFt(row.cost)}</span>
+                                    <button type="button" onclick="${removeAction}" title="Tétel törlése"
+                                        class="p-1 text-slate-400 hover:text-red-600 cursor-pointer no-print">
+                                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Megjegyzések a jegyzőkönyvben
+            const notesSec = document.getElementById('report-notes-section');
+            const notesContent = document.getElementById('report-notes-content');
+            if (notesSec && notesContent) {
+                if (appState.generalNotes.trim()) {
+                    notesContent.textContent = appState.generalNotes.trim();
+                    notesSec.classList.remove('hidden');
+                } else {
+                    notesSec.classList.add('hidden');
+                }
+            }
+
+            // Fotók a jegyzőkönyvben
+            const photosSec = document.getElementById('report-photos-section');
+            const photosGrid = document.getElementById('report-photos-grid');
+            if (photosSec && photosGrid) {
+                if (appState.photos.length > 0) {
+                    photosGrid.innerHTML = appState.photos.map(p => `
+                        <div class="aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900">
+                            <img src="${p.dataUrl}" alt="${p.name}" class="w-full h-full object-cover">
+                        </div>
+                    `).join('');
+                    photosSec.classList.remove('hidden');
+                } else {
+                    photosSec.classList.add('hidden');
+                }
+            }
+
+            saveState();
+        }
+
+        function parseNumeric(val) {
+            if (typeof val === 'number') return Math.max(0, Math.round(val));
+            const cleaned = String(val || '').replace(/[^\d]/g, '');
+            return cleaned ? parseInt(cleaned, 10) : 0;
+        }
+
+        function formatNumberSpaces(num) {
+            const n = parseNumeric(num);
+            if (!n) return '';
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function formatFt(num) {
+            const n = parseNumeric(num);
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft';
+        }
+
+        function formatNumericField(input) {
+            if (!input) return;
+            const raw = input.value.replace(/[^\d]/g, '');
+            input.value = raw ? parseInt(raw, 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '';
+        }
+
+        function showToast(message, type = 'info') {
+            // Az értesítési sáv megjelenítése teljesen kikapcsolva
+        }
+
+        function updateTimestamp() {
+            const el = document.getElementById('report-timestamp');
+            if (!el) return;
+            const now = new Date();
+            el.textContent = now.toLocaleDateString('hu-HU') + ' ' + now.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+</body>
+</html>
