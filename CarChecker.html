@@ -197,10 +197,6 @@
                                     <label for="car-make" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
                                         Márka <span class="text-brand-600 dark:text-brand-400">*</span>
                                     </label>
-                                    <button type="button" id="toggle-all-makes-btn" onclick="toggleShowAllMakes()"
-                                        class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline decoration-brand-300 dark:decoration-brand-700 py-1 cursor-pointer">
-                                        Összes márka (85)
-                                    </button>
                                 </div>
                                 <div class="relative">
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -233,7 +229,6 @@
                                     <label for="car-model" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
                                         Modell <span class="text-brand-600 dark:text-brand-400">*</span>
                                     </label>
-                                    <span class="text-[11px] text-slate-400 font-medium truncate">pl. Golf 4, MX-5, Astra H</span>
                                 </div>
                                 <div class="relative">
                                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -786,67 +781,287 @@
         ];
 
         const MODELS_BY_MAKE = {
-            "Volkswagen": ["Golf 4", "Golf 5", "Golf 6", "Golf 7", "Golf 8", "Passat B5 / B5.5", "Passat B6", "Passat B7", "Passat B8", "Polo", "Tiguan", "Touran", "Caddy", "Transporter T4 / T5 / T6", "Bora", "Jetta", "Arteon", "Touareg", "Sharan", "Up!"],
-            "Opel": ["Astra G", "Astra H", "Astra J", "Astra K", "Corsa C", "Corsa D", "Corsa E", "Insignia A", "Insignia B", "Vectra B", "Vectra C", "Zafira A", "Zafira B", "Meriva A", "Meriva B", "Mokka", "Vivaro"],
-            "Ford": ["Focus Mk1", "Focus Mk2", "Focus Mk3", "Focus Mk4", "Fiesta", "Mondeo Mk3", "Mondeo Mk4", "Mondeo Mk5", "Kuga", "S-Max", "C-Max", "Galaxy", "Transit", "Puma", "Mustang"],
-            "Suzuki": ["Swift (2005-2010)", "Swift (2010-2017)", "Swift (2017+)", "SX4", "SX4 S-Cross", "Vitara", "Ignis", "Wagon R+", "Splash", "Baleno", "Jimny", "Grand Vitara"],
-            "Toyota": ["Corolla", "Yaris", "Auris", "Avensis", "RAV4", "Prius", "C-HR", "Camry", "Aygo", "Hilux", "Land Cruiser", "Verso"],
-            "Skoda": ["Octavia 1U", "Octavia 1Z", "Octavia 5E", "Octavia NX", "Fabia 1", "Fabia 2", "Fabia 3", "Superb 1", "Superb 2", "Superb 3", "Kodiaq", "Karoq", "Kamiq", "Rapid", "Yeti"],
-            "Renault": ["Megane 2", "Megane 3", "Megane 4", "Clio 2", "Clio 3", "Clio 4", "Clio 5", "Scenic 2", "Scenic 3", "Laguna 2", "Laguna 3", "Captur", "Kadjar", "Talisman", "Trafic", "Master"],
-            "BMW": ["3-as sorozat (E46)", "3-as sorozat (E90/E91)", "3-as sorozat (F30/F31)", "3-as sorozat (G20)", "5-ös sorozat (E39)", "5-ös sorozat (E60/E61)", "5-ös sorozat (F10/F11)", "5-ös sorozat (G30)", "1-es sorozat (E87/F20)", "X1", "X3", "X5"],
-            "Audi": ["A3 (8L)", "A3 (8P)", "A3 (8V)", "A4 (B6)", "A4 (B7)", "A4 (B8)", "A4 (B9)", "A6 (C5)", "A6 (C6)", "A6 (C7)", "A6 (C8)", "Q3", "Q5", "Q7", "TT"],
-            "Mercedes-Benz": ["C-osztály (W203)", "C-osztály (W204)", "C-osztály (W205)", "E-osztály (W211)", "E-osztály (W212)", "E-osztály (W213)", "A-osztály (W169/W176)", "B-osztály", "CLA", "GLA", "GLC", "Sprinter", "Vito"],
-            "Mazda": ["MX-5 (NA/NB)", "MX-5 (NC/ND)", "Mazda 3 (BK/BL)", "Mazda 3 (BM/BP)", "Mazda 6 (GG/GY)", "Mazda 6 (GH)", "Mazda 6 (GJ/GL)", "Mazda 2", "CX-3", "CX-5", "CX-30"],
-            "Honda": ["Civic 7. gen", "Civic 8. gen (UFO)", "Civic 9. gen", "Civic 10. gen", "Accord 7. gen", "Accord 8. gen", "Jazz", "CR-V", "HR-V"],
-            "Hyundai": ["i30", "i20", "i40", "Tucson", "Santa Fe", "Kona", "Ioniq", "Getz", "Accent"],
-            "Kia": ["Ceed", "Rio", "Sportage", "Sorento", "Picanto", "Stonic", "Niro", "Optima"],
-            "Peugeot": ["206", "207", "208", "307", "308", "407", "508", "2008", "3008", "5008", "Partner", "Boxer"],
-            "Citroen": ["C3", "C4", "C4 Picasso", "C5", "Berlingo", "Xsara Picasso", "C1", "Jumper"],
-            "Fiat": ["Punto / Grande Punto", "500", "Bravo", "Tipo", "Panda", "Doblo", "Ducato", "Stilo"],
-            "Seat": ["Leon 1M", "Leon 1P", "Leon 5F", "Ibiza", "Altea", "Toledo", "Ateca", "Alhambra"],
-            "Volvo": ["S40 / V50", "S60", "V60", "S80", "V70", "XC60", "XC90", "C30"],
-            "Nissan": ["Qashqai", "Juke", "X-Trail", "Micra", "Note", "Almera", "Leaf", "Navara"],
-            "Dacia": ["Duster", "Sandero", "Logan", "Lodgy", "Dokker", "Jogger", "Spring"]
+            "Abarth": ["124 Spider", "500", "500e", "595", "695", "Grande Punto", "Punto Evo", "Ritmo Abarth", "Stilo Abarth"],
+            "Alfa Romeo": ["33", "75", "90", "145", "146", "147", "155", "156", "159", "164", "166", "4C", "8C Competizione", "Brera", "Giulia", "Giulietta", "GT", "GTV", "Junior", "MiTo", "Spider", "Stelvio", "Tonale"],
+            "Aston Martin": ["DB7", "DB9", "DB11", "DB12", "DBS", "DBX", "Lagonda", "Rapide", "V8 Vantage", "V12 Vantage", "Valkyrie", "Valour", "Vantage", "Vanquish", "Virage"],
+            "Audi": ["50", "80", "90", "100", "200", "A1", "A2", "A3", "A4", "A4 Allroad", "A5", "A6", "A6 Allroad", "A7", "A8", "e-tron", "e-tron GT", "Q2", "Q3", "Q4 e-tron", "Q5", "Q6 e-tron", "Q7", "Q8", "Q8 e-tron", "R8", "RS3", "RS4", "RS5", "RS6", "RS7", "RS Q3", "RS Q8", "S1", "S3", "S4", "S5", "S6", "S7", "S8", "SQ2", "SQ5", "SQ7", "SQ8", "TT", "TTS", "TT RS", "V8"],
+            "Bentley": ["Arnage", "Azure", "Bentayga", "Brooklands", "Continental Flying Spur", "Continental GT", "Continental GTC", "Flying Spur", "Mulsanne", "Turbo R"],
+            "BMW": ["1-es sorozat", "2-es sorozat", "3-as sorozat", "4-es sorozat", "5-ös sorozat", "6-os sorozat", "7-es sorozat", "8-as sorozat", "E21", "E30", "E34", "E36", "E38", "E39", "E46", "E60", "E90", "i3", "i4", "i5", "i7", "i8", "iX", "iX1", "iX2", "iX3", "M2", "M3", "M4", "M5", "M6", "M8", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "XM", "Z1", "Z3", "Z4", "Z8"],
+            "Buick": ["Century", "Electra", "Enclave", "Encore", "Encore GX", "Envision", "Envista", "LaCrosse", "LeSabre", "Lucerne", "Park Avenue", "Regal", "Rendezvous", "Riviera", "Roadmaster", "Skylark", "Verano"],
+            "BYD": ["Atto 3", "Dolphin", "Han", "Seal", "Seal U", "Sealion 7", "Tang"],
+            "Cadillac": ["ATS", "BLS", "CT4", "CT5", "CT6", "CTS", "DeVille", "DTS", "Eldorado", "ELR", "Escalade", "Fleetwood", "Lyriq", "Seville", "SRX", "STS", "XT4", "XT5", "XT6", "XTS"],
+            "Caterham": ["Seven 170", "Seven 340", "Seven 420", "Seven 485", "Seven 620"],
+            "Chery": ["Arrizo 5", "Arrizo 8", "Omoda 5", "Tiggo 2", "Tiggo 4", "Tiggo 7", "Tiggo 8"],
+            "Chevrolet": ["Alero", "Astro", "Avalanche", "Aveo", "Blazer", "Camaro", "Caprice", "Captiva", "Cavalier", "Cobalt", "Colorado", "Corvette", "Cruze", "Epica", "Equinox", "Evanda", "Express", "HHR", "Impala", "Kalos", "Lacetti", "Lumina", "Malibu", "Matiz", "Monte Carlo", "Nubira", "Orlando", "Rezzo", "S-10", "Silverado", "Spark", "SSR", "Suburban", "Tahoe", "TrailBlazer", "Traverse", "Trax", "Volt"],
+            "Chrysler": ["200", "300C", "300M", "Aspen", "Cirrus", "Concorde", "Crossfire", "Grand Voyager", "LeBaron", "LHS", "Neon", "New Yorker", "Pacifica", "PT Cruiser", "Sebring", "Stratus", "Town & Country", "Vision", "Voyager"],
+            "Citroen": ["2CV", "Ami", "AX", "Berlingo", "BX", "C-Crosser", "C-Elysée", "C-Zero", "C1", "C2", "C3", "C3 Aircross", "C3 Picasso", "C4", "C4 Aircross", "C4 Cactus", "C4 Picasso", "C4 SpaceTourer", "C4 X", "C5", "C5 Aircross", "C5 X", "C6", "C8", "CX", "DS", "Evasion", "Grand C4 Picasso", "Grand C4 SpaceTourer", "Jumper", "Jumpy", "Nemo", "Saxo", "Spacetourer", "Visa", "Xantia", "XM", "Xsara", "Xsara Picasso", "ZX"],
+            "Cupra": ["Ateca", "Born", "Formentor", "Leon", "Tavascan", "Terramar"],
+            "Dacia": ["1300", "1310", "Bigster", "Dokker", "Duster", "Jogger", "Lodgy", "Logan", "Logan MCV", "Nova", "Pick-Up", "Sandero", "Sandero Stepway", "Solenza", "Spring", "SuperNova"],
+            "Daewoo": ["Chairman", "Espero", "Evanda", "Kalos", "Korando", "Lacetti", "Lanos", "Leganza", "Matiz", "Musso", "Nexia", "Nubira", "Racer", "Rezzo", "Tacuma", "Tico"],
+            "Daihatsu": ["Applause", "Charade", "Charmant", "Copen", "Cuore", "Feroza", "Gran Move", "Materia", "Move", "Rocky", "Sirion", "Terios", "Trevis", "YRV"],
+            "Dodge": ["Avenger", "Caliber", "Caravan", "Challenger", "Charger", "Dakota", "Dart", "Durango", "Grand Caravan", "Hornet", "Intrepid", "Journey", "Magnum", "Neon", "Nitro", "Ram", "Stealth", "Stratus", "Viper"],
+            "DS": ["DS 3", "DS 3 Crossback", "DS 4", "DS 5", "DS 7", "DS 7 Crossback", "DS 9"],
+            "Ferrari": ["296 GTB", "296 GTS", "348", "355", "360", "456", "458", "488", "512", "550", "575M", "599", "612", "812 Superfast", "California", "Daytona SP3", "Enzo", "F12berlinetta", "F355", "F40", "F430", "F50", "F8 Tributo", "FF", "GTC4Lusso", "LaFerrari", "Portofino", "Purosangue", "Roma", "SF90", "Testarossa"],
+            "Fiat": ["124 Spider", "126", "127", "128", "131", "500", "500C", "500e", "500L", "500X", "600", "600e", "Albea", "Barchetta", "Brava", "Bravo", "Cinquecento", "Coupe", "Croma", "Doblo", "Ducato", "Fiorino", "Freemont", "Fullback", "Grande Punto", "Idea", "Linea", "Marea", "Multipla", "Palio", "Panda", "Punto", "Punto Evo", "Qubo", "Regata", "Ritmo", "Scudo", "Sedici", "Seicento", "Siena", "Stilo", "Strada", "Talento", "Tempra", "Tipo", "Ulysse", "Uno"],
+            "Ford": ["B-Max", "Bronco", "C-Max", "Capri", "Cougar", "Courier", "Crown Victoria", "EcoSport", "Edge", "Escort", "Excursion", "Expedition", "Explorer", "F-150", "F-250", "Fiesta", "Focus", "Focus C-Max", "Fusion", "Galaxy", "Granada", "Grand C-Max", "GT", "Ka", "Ka+", "Kuga", "Maverick", "Mondeo", "Mustang", "Mustang Mach-E", "Orion", "Probe", "Puma", "Ranger", "S-Max", "Scorpio", "Sierra", "StreetKa", "Taunus", "Taurus", "Thunderbird", "Tourneo Connect", "Tourneo Courier", "Tourneo Custom", "Transit", "Transit Connect", "Transit Courier", "Transit Custom"],
+            "GAZ": ["21 Volga", "24 Volga", "3102", "3110 Volga", "31105", "Gazelle", "Sobol"],
+            "Geely": ["Atlas", "Coolray", "Emgrand", "Geometry C", "Monjaro", "Okavango", "Tugella"],
+            "GMC": ["Acadia", "Canyon", "Envoy", "Hummer EV", "Jimmy", "Safari", "Savana", "Sierra", "Sonoma", "Suburban", "Terrain", "Yukon"],
+            "Great Wall": ["Hover H3", "Hover H5", "Poer", "Steed 5", "Steed 6", "Voleex C30", "Wingle"],
+            "Haval": ["Dargo", "H2", "H6", "H9", "Jolion"],
+            "Honda": ["Accord", "City", "Civic", "CR-V", "CR-X", "CR-Z", "e", "e:Ny1", "Element", "FR-V", "HR-V", "Insight", "Integra", "Jazz", "Legend", "Logo", "NSX", "Odyssey", "Pilot", "Prelude", "Ridgeline", "S2000", "Shuttle", "Stream", "ZR-V"],
+            "Hyundai": ["Accent", "Atos", "Bayon", "Coupe", "Elantra", "Galloper", "Genesis", "Getz", "Grandeur", "H-1", "H100", "i10", "i20", "i30", "i40", "Ioniq", "Ioniq 5", "Ioniq 6", "ix20", "ix35", "ix55", "Kona", "Lantra", "Matrix", "Palisade", "Pony", "S-Coupe", "Santa Fe", "Sonata", "Staria", "Terracan", "Trajet", "Tucson", "Veloster", "XG"],
+            "Infiniti": ["EX", "FX", "G35", "G37", "JX", "M", "Q30", "Q50", "Q60", "Q70", "QX30", "QX50", "QX55", "QX60", "QX70", "QX80"],
+            "Isuzu": ["D-Max", "MU-X", "N-Series", "Rodeo", "Trooper"],
+            "Jaguar": ["E-Pace", "E-Type", "F-Pace", "F-Type", "I-Pace", "S-Type", "X-Type", "XE", "XF", "XJ", "XJR", "XJS", "XK", "XKR"],
+            "Jeep": ["Avenger", "Cherokee", "CJ", "Commander", "Compass", "Gladiator", "Grand Cherokee", "Liberty", "Patriot", "Renegade", "Wagoneer", "Wrangler"],
+            "Kia": ["Carens", "Carnival", "Ceed", "Cerato", "Clarus", "EV3", "EV6", "EV9", "Joice", "Magentis", "Niro", "Opirus", "Optima", "Picanto", "Pride", "ProCeed", "Rio", "Sephia", "Shuma", "Sorento", "Soul", "Sportage", "Stinger", "Stonic", "Venga", "XCeed"],
+            "Lada": ["1200", "1300", "1500", "1600", "2101", "2102", "2103", "2104", "2105", "2106", "2107", "2108", "2109", "21099", "2110", "2111", "2112", "Granta", "Kalina", "Niva", "Priora", "Samara", "Vesta"],
+            "Lamborghini": ["Aventador", "Countach", "Diablo", "Gallardo", "Huracan", "LM002", "Murcielago", "Revuelto", "Urus"],
+            "Lancia": ["Beta", "Dedra", "Delta", "Kappa", "Lybra", "Musa", "Phedra", "Prisma", "Thema", "Thesis", "Voyager", "Y", "Ypsilon", "Zeta"],
+            "Land Rover": ["Defender", "Discovery", "Discovery Sport", "Freelander", "Range Rover", "Range Rover Evoque", "Range Rover Sport", "Range Rover Velar"],
+            "Lexus": ["CT", "ES", "GS", "GX", "IS", "LBX", "LC", "LFA", "LM", "LS", "LX", "NX", "RC", "RX", "RZ", "SC", "UX"],
+            "Lincoln": ["Aviator", "Continental", "Corsair", "LS", "Mark VIII", "MKC", "MKS", "MKT", "MKX", "MKZ", "Nautilus", "Navigator", "Town Car"],
+            "Lotus": ["Elan", "Elise", "Emira", "Esprit", "Europa", "Evija", "Evora", "Exige"],
+            "Lynk & Co": ["01", "02", "03", "05", "06", "08"],
+            "Mahindra": ["Bolero", "Goa", "KUV100", "Scorpio", "Thar", "XUV300", "XUV500", "XUV700"],
+            "Maserati": ["3200 GT", "4200", "Biturbo", "Ghibli", "GranCabrio", "GranSport", "GranTurismo", "Grecale", "Levante", "MC20", "Quattroporte", "Spyder"],
+            "Mazda": ["121", "2", "3", "5", "6", "323", "323F", "626", "929", "B2500", "BT-50", "CX-3", "CX-30", "CX-5", "CX-60", "CX-7", "CX-80", "CX-9", "Demio", "MPV", "MX-3", "MX-30", "MX-5", "MX-6", "Premacy", "RX-7", "RX-8", "Tribute", "Xedos 6", "Xedos 9"],
+            "McLaren": ["540C", "570GT", "570S", "600LT", "650S", "675LT", "720S", "750S", "765LT", "Artura", "GT", "MP4-12C", "P1", "Senna"],
+            "Mercedes-Benz": ["190 (W201)", "A-osztály", "B-osztály", "C-osztály", "Citan", "CL", "CLA", "CLC", "CLK", "CLS", "E-osztály", "EQA", "EQB", "EQC", "EQE", "EQS", "EQV", "G-osztály", "GL", "GLA", "GLB", "GLC", "GLE", "GLK", "GLS", "ML", "R-osztály", "S-osztály", "SL", "SLC", "SLK", "SLR McLaren", "SLS AMG", "Sprinter", "T-osztály", "V-osztály", "Vaneo", "Viano", "Vito", "W123", "W124", "X-osztály"],
+            "MG": ["3", "4", "5", "Cyberster", "EHS", "HS", "Marvel R", "MG F", "MG TF", "ZR", "ZS", "ZT"],
+            "Mini": ["Clubman", "Convertible", "Countryman", "Coupe", "Hatch", "One", "Paceman", "Roadster"],
+            "Mitsubishi": ["3000GT", "ASX", "Carisma", "Colt", "Eclipse", "Eclipse Cross", "Galant", "Grandis", "i-MiEV", "L200", "L300", "L400", "Lancer", "Lancer Evolution", "Outlander", "Pajero", "Pajero Pinin", "Pajero Sport", "Sigma", "Space Gear", "Space Runner", "Space Star", "Space Wagon"],
+            "Morgan": ["3 Wheeler", "4/4", "Aero 8", "Plus 4", "Plus 6", "Plus 8", "Roadster"],
+            "Moszkvics": ["407", "408", "412", "2140", "2141 Aleko"],
+            "NIO": ["EC6", "EC7", "EL6", "EL7", "EL8", "ET5", "ET7"],
+            "Nissan": ["100NX", "200SX", "300ZX", "350Z", "370Z", "Almera", "Almera Tino", "Ariya", "Cube", "GT-R", "Interstar", "Juke", "Kubistar", "Leaf", "Maxima", "Micra", "Murano", "Navara", "Note", "NV200", "NV300", "NV400", "Pathfinder", "Patrol", "Pixo", "Primastar", "Primera", "Pulsar", "Qashqai", "Qashqai+2", "Serena", "Sunny", "Terrano", "Tiida", "Townstar", "X-Trail"],
+            "Opel": ["Adam", "Agila", "Ampera", "Ampera-e", "Antara", "Ascona", "Astra", "Calibra", "Cascada", "Combo", "Commodore", "Corsa", "Crossland", "Crossland X", "Frontera", "Grandland", "Grandland X", "GT", "Insignia", "Kadett", "Karl", "Manta", "Meriva", "Mokka", "Mokka X", "Monterey", "Monza", "Movano", "Omega", "Record", "Senator", "Signum", "Sintra", "Speedster", "Tigra", "Vectra", "Vivaro", "Zafira"],
+            "Perodua": ["Alza", "Axia", "Bezza", "Kelisa", "Myvi"],
+            "Peugeot": ["104", "106", "107", "108", "204", "205", "206", "206+", "207", "208", "301", "304", "305", "306", "307", "308", "309", "405", "406", "407", "408", "504", "505", "508", "605", "607", "806", "807", "1007", "2008", "3008", "4007", "4008", "5008", "Bipper", "Boxer", "Expert", "iOn", "Partner", "RCZ", "Rifter", "Traveller"],
+            "Polestar": ["1", "2", "3", "4"],
+            "Polski Fiat": ["125p", "126p"],
+            "Pontiac": ["Bonneville", "Fiero", "Firebird", "Grand Am", "Grand Prix", "GTO", "Solstice", "Sunfire", "Trans Sport"],
+            "Porsche": ["356", "718 Boxster", "718 Cayman", "911", "914", "918 Spyder", "924", "928", "944", "968", "Boxster", "Carrera GT", "Cayenne", "Cayman", "Macan", "Panamera", "Taycan"],
+            "Proton": ["Exora", "Gen-2", "Persona", "Saga", "Satria", "Wira"],
+            "Ram": ["1500", "2500", "3500", "ProMaster"],
+            "Renault": ["4", "5", "9", "11", "18", "19", "21", "25", "Arkana", "Austral", "Avantime", "Captur", "Clio", "Espace", "Express", "Fluence", "Grand Espace", "Grand Scenic", "Kadjar", "Kangoo", "Koleos", "Laguna", "Latitude", "Master", "Megane", "Megane E-Tech", "Modus", "Rafale", "Safrane", "Scenic", "Scenic E-Tech", "Symbioz", "Talisman", "Thalia", "Trafic", "Twingo", "Twizy", "Vel Satis", "Wind", "Zoe"],
+            "Rolls-Royce": ["Corniche", "Cullinan", "Dawn", "Ghost", "Phantom", "Silver Cloud", "Silver Seraph", "Silver Shadow", "Silver Spirit", "Silver Spur", "Spectre", "Wraith"],
+            "Rover": ["25", "45", "75", "100", "200", "400", "600", "800", "Mini", "Streetwise"],
+            "Saab": ["9-2X", "9-3", "9-4X", "9-5", "9-7X", "96", "99", "900", "9000"],
+            "Seat": ["Alhambra", "Altea", "Altea XL", "Arona", "Arosa", "Ateca", "Cordoba", "Exeo", "Ibiza", "Inca", "Leon", "Malaga", "Marbella", "Mii", "Ronda", "Tarraco", "Toledo"],
+            "Skoda": ["100", "105", "120", "130", "Citigo", "Elroq", "Enyaq", "Fabia", "Favorit", "Felicia", "Forman", "Kamiq", "Karoq", "Kodiaq", "Octavia", "Rapid", "Roomster", "Scala", "Superb", "Yeti"],
+            "Smart": ["#1", "#3", "ForFour", "ForTwo", "Roadster"],
+            "SsangYong": ["Actyon", "Chairman", "Korando", "Kyron", "Musso", "Rexton", "Rodius", "Tivoli", "Torres", "XLV"],
+            "Subaru": ["B9 Tribeca", "BRZ", "Crosstrek", "Forester", "Impreza", "Justy", "Legacy", "Levorg", "Libero", "Outback", "Solterra", "SVX", "Trezia", "Tribeca", "WRX", "XV"],
+            "Suzuki": ["Across", "Alto", "Baleno", "Celerio", "Grand Vitara", "Ignis", "Jimny", "Kizashi", "Liana", "S-Cross", "Samurai", "Splash", "Swace", "Swift", "SX4", "SX4 S-Cross", "Vitara", "Wagon R+", "X-90"],
+            "Tata": ["Altroz", "Harrier", "Indica", "Indigo", "Nano", "Nexon", "Safari", "Tiago"],
+            "Tesla": ["Cybertruck", "Model 3", "Model S", "Model X", "Model Y", "Roadster"],
+            "Toyota": ["4Runner", "Auris", "Avensis", "Avensis Verso", "Aygo", "Aygo X", "bZ4X", "C-HR", "Camry", "Carina", "Celica", "Corolla", "Corolla Cross", "Corolla Verso", "FJ Cruiser", "GR86", "GR Supra", "GR Yaris", "GT86", "Hiace", "Highlander", "Hilux", "iQ", "Land Cruiser", "Mirai", "MR2", "Paseo", "Picnic", "Previa", "Prius", "Prius+", "Proace", "Proace City", "RAV4", "Sequoia", "Sienna", "Starlet", "Supra", "Tacoma", "Tundra", "Urban Cruiser", "Verso", "Verso-S", "Yaris", "Yaris Cross"],
+            "Trabant": ["1.1", "500", "600", "601"],
+            "TVR": ["Cerbera", "Chimaera", "Griffith", "Sagaris", "Tamora", "Tuscan"],
+            "UAZ": ["452", "469", "Hunter", "Patriot"],
+            "Volkswagen": ["Amarok", "Arteon", "Beetle", "Bora", "Caddy", "CC", "Corrado", "Crafter", "Eos", "Fox", "Golf", "Golf Plus", "Golf Sportsvan", "ID.3", "ID.4", "ID.5", "ID.7", "ID. Buzz", "Jetta", "LT", "Lupo", "Multivan", "New Beetle", "Passat", "Passat CC", "Phaeton", "Polo", "Santana", "Scirocco", "Sharan", "T-Cross", "T-Roc", "Taigo", "Taro", "Tiguan", "Tiguan Allspace", "Touareg", "Touran", "Transporter", "Up!", "Vento"],
+            "Volvo": ["140", "240", "340", "440", "460", "480", "740", "760", "850", "940", "960", "C30", "C40", "C70", "EX30", "EX90", "S40", "S60", "S70", "S80", "S90", "V40", "V50", "V60", "V70", "V90", "XC40", "XC60", "XC70", "XC90"],
+            "Wartburg": ["1.3", "311", "353"],
+            "XPeng": ["G6", "G9", "P5", "P7"],
+            "Zastava": ["750", "101", "Florida", "Yugo"]
+        };
+        // Modell-specifikus motorlista (pontos motorkódokkal, teljesítménnyel és gyártási évekkel)
+        const ENGINES_BY_MODEL = {
+            "Volkswagen|Golf": [
+                { name: "1.4 16V (AHW / AKQ / BCA / BUD – 75–80 LE)", fuel: "Benzin", minYear: 1997, maxYear: 2012 },
+                { name: "1.6 8V / 16V (AKL / BFQ / BSE / BCB – 101–105 LE)", fuel: "Benzin", minYear: 1997, maxYear: 2012 },
+                { name: "1.2 TSI (CBZA / CBZB / CJZA – 85–110 LE)", fuel: "Benzin", minYear: 2010, maxYear: 2017 },
+                { name: "1.4 TSI (CAXA / CAVD / CZCA – 122–160 LE)", fuel: "Benzin", minYear: 2006, maxYear: 2017 },
+                { name: "1.5 TSI / eTSI (DADA / DPCA – 130–150 LE)", fuel: "Benzin", minYear: 2017, maxYear: 2026 },
+                { name: "1.0 TSI (CHZD / DLAA – 90–115 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2026 },
+                { name: "1.8 T GTI (AGU / AUM / AUQ – 150–180 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2004 },
+                { name: "2.0 TSI GTI / R (AXX / CCZB / CHHA / DNPA – 200–333 LE)", fuel: "Benzin", minYear: 2004, maxYear: 2026 },
+                { name: "1.9 SDI / TDI (AGP / ALH / ASV / AJM / ARL / BXE – 68–150 LE)", fuel: "Dízel", minYear: 1997, maxYear: 2009 },
+                { name: "1.6 TDI (CAYC / CLHA / DDYA – 90–115 LE)", fuel: "Dízel", minYear: 2009, maxYear: 2020 },
+                { name: "2.0 TDI (BKD / BMM / CBAB / CRBC / DSRB – 110–200 LE)", fuel: "Dízel", minYear: 2003, maxYear: 2026 },
+                { name: "1.4 eHybrid / GTE (CUKB / DGEA – 204–272 LE)", fuel: "Hibrid", minYear: 2014, maxYear: 2026 },
+                { name: "e-Golf (EAGA / EAA – 115–136 LE)", fuel: "Elektromos", minYear: 2014, maxYear: 2020 }
+            ],
+            "Volkswagen|Passat": [
+                { name: "1.6 (AHL / ALZ / BSE – 101–102 LE)", fuel: "Benzin", minYear: 1996, maxYear: 2010 },
+                { name: "1.8 T / 1.8 TSI (AEB / AWT / BZB / CDAA – 150–180 LE)", fuel: "Benzin", minYear: 1996, maxYear: 2018 },
+                { name: "1.4 TSI (CAXA / CZCA / CZEA – 122–150 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2019 },
+                { name: "1.5 TSI / eTSI (DADA / DPCA – 150 LE)", fuel: "Benzin", minYear: 2019, maxYear: 2026 },
+                { name: "2.0 TSI (CCZB / CHHB / DNNA – 190–280 LE)", fuel: "Benzin", minYear: 2005, maxYear: 2026 },
+                { name: "1.9 TDI (AFN / AVG / AVB / AWX / AVF / BXE – 90–131 LE)", fuel: "Dízel", minYear: 1996, maxYear: 2008 },
+                { name: "1.6 TDI (CAYC / DCXA – 105–120 LE)", fuel: "Dízel", minYear: 2009, maxYear: 2020 },
+                { name: "2.0 TDI (BMP / BKP / CBAB / CFFB / CRLB / DFHA – 122–240 LE)", fuel: "Dízel", minYear: 2005, maxYear: 2026 },
+                { name: "1.4 / 1.5 GTE / eHybrid (CUKC / DGEB – 204–272 LE)", fuel: "Hibrid", minYear: 2015, maxYear: 2026 }
+            ],
+            "Skoda|Octavia": [
+                { name: "1.4 / 1.6 MPI (BCA / BUD / BFQ / BSE – 75–102 LE)", fuel: "Benzin", minYear: 1996, maxYear: 2013 },
+                { name: "1.0 TSI (CHZD / DLAA – 110–115 LE)", fuel: "Benzin", minYear: 2016, maxYear: 2026 },
+                { name: "1.2 TSI (CBZB / CJZA – 86–110 LE)", fuel: "Benzin", minYear: 2010, maxYear: 2017 },
+                { name: "1.4 TSI (CAXA / CHPA / CZDA – 122–150 LE)", fuel: "Benzin", minYear: 2008, maxYear: 2018 },
+                { name: "1.5 TSI (DADA / DPCA – 115–150 LE)", fuel: "Benzin", minYear: 2017, maxYear: 2026 },
+                { name: "1.8 T / 1.8 TSI (AGU / AUM / BZB / CDAA – 150–180 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2018 },
+                { name: "2.0 TSI RS (BWA / CCZA / CHHB / DNPA – 200–265 LE)", fuel: "Benzin", minYear: 2005, maxYear: 2026 },
+                { name: "1.9 TDI (AGR / ALH / ASV / BKC / BXE – 90–110 LE)", fuel: "Dízel", minYear: 1996, maxYear: 2010 },
+                { name: "1.6 TDI (CAYC / CLHA / DDYA – 90–115 LE)", fuel: "Dízel", minYear: 2009, maxYear: 2020 },
+                { name: "2.0 TDI (BKD / BMM / CFHC / CKFC / DTTA – 115–200 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2026 },
+                { name: "1.4 TSI iV (DGEA – 204–245 LE)", fuel: "Hibrid", minYear: 2020, maxYear: 2024 }
+            ],
+            "Opel|Astra": [
+                { name: "1.2 / 1.4 Szívóbenzin (X12XE / Z14XEP / A14XER – 75–100 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2015 },
+                { name: "1.6 Szívóbenzin (X16SZR / Z16XE / Z16XEP / Z16XER – 75–115 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2015 },
+                { name: "1.0 Turbo (B10XFT – 105 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2021 },
+                { name: "1.2 Turbo (F12SHT / EB2ADTD – 110–145 LE)", fuel: "Benzin", minYear: 2019, maxYear: 2026 },
+                { name: "1.4 Turbo (A14NET / B14XFT – 120–150 LE)", fuel: "Benzin", minYear: 2009, maxYear: 2021 },
+                { name: "1.6 Turbo (Z16LET / A16XHT / B16SHT – 170–200 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2020 },
+                { name: "1.3 CDTI (Z13DTH – 90 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2015 },
+                { name: "1.5 CDTI (F15DVC / DV5RC – 105–130 LE)", fuel: "Dízel", minYear: 2019, maxYear: 2026 },
+                { name: "1.6 CDTI (B16DTL / B16DTH – 95–136 LE)", fuel: "Dízel", minYear: 2013, maxYear: 2019 },
+                { name: "1.7 CDTI (Z17DTL / Z17DTH / A17DTR – 80–130 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2015 },
+                { name: "1.9 CDTI (Z19DTL / Z19DT / Z19DTH – 100–150 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2010 },
+                { name: "1.6 Plug-in Hybrid (EP6FADTX – 180–225 LE)", fuel: "Hibrid", minYear: 2021, maxYear: 2026 },
+                { name: "Astra Electric (M3 – 156 LE)", fuel: "Elektromos", minYear: 2023, maxYear: 2026 }
+            ],
+            "Opel|Corsa": [
+                { name: "1.0 (X10XE / Z10XEP / A10XEP – 58–65 LE)", fuel: "Benzin", minYear: 1997, maxYear: 2014 },
+                { name: "1.2 Szívóbenzin (Z12XEP / A12XER / EB2FA – 70–85 LE)", fuel: "Benzin", minYear: 2000, maxYear: 2026 },
+                { name: "1.2 Turbo (EB2ADTD / EB2DTS – 100–130 LE)", fuel: "Benzin", minYear: 2019, maxYear: 2026 },
+                { name: "1.4 (Z14XEP / A14XER / B14XER – 90–100 LE)", fuel: "Benzin", minYear: 2000, maxYear: 2019 },
+                { name: "1.3 CDTI (Z13DT / Z13DTJ / A13DTE – 70–95 LE)", fuel: "Dízel", minYear: 2003, maxYear: 2018 },
+                { name: "1.5 CDTI (DV5RD – 102 LE)", fuel: "Dízel", minYear: 2019, maxYear: 2023 },
+                { name: "Corsa-e / Electric (136–156 LE)", fuel: "Elektromos", minYear: 2019, maxYear: 2026 }
+            ],
+            "Ford|Focus": [
+                { name: "1.4 / 1.6 Szívóbenzin (FXDA / SHDA / HWDA / PNDA – 75–125 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2018 },
+                { name: "1.0 EcoBoost (M1DA / M1DD / B7DA – 100–155 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2026 },
+                { name: "1.5 / 1.6 EcoBoost (JQDA / M8DA – 150–182 LE)", fuel: "Benzin", minYear: 2011, maxYear: 2022 },
+                { name: "2.0 / 2.3 EcoBoost ST (R9DA / N7DA – 250–280 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2026 },
+                { name: "1.5 TDCi / EcoBlue (XXDA / ZTDA – 95–120 LE)", fuel: "Dízel", minYear: 2014, maxYear: 2026 },
+                { name: "1.6 TDCi (HHDA / G8DA / T1DA – 90–115 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2015 },
+                { name: "1.8 TDCi (F9DA / KKDA – 100–115 LE)", fuel: "Dízel", minYear: 2001, maxYear: 2011 },
+                { name: "2.0 TDCi / EcoBlue (G6DA / T7DA / YLCA – 136–190 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2026 }
+            ],
+            "Suzuki|Swift": [
+                { name: "1.0 (G10A / K10C Boosterjet – 53–112 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2020 },
+                { name: "1.2 DualJet (K12B / K12C / K12D – 83–94 LE)", fuel: "Benzin", minYear: 2010, maxYear: 2026 },
+                { name: "1.3 Szívóbenzin (G13BA / M13A – 68–92 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2010 },
+                { name: "1.5 VVT (M15A – 102 LE)", fuel: "Benzin", minYear: 2005, maxYear: 2010 },
+                { name: "1.4 Boosterjet Sport (K14C / K14D – 129–140 LE)", fuel: "Benzin", minYear: 2018, maxYear: 2024 },
+                { name: "1.6 Sport (M16A – 125–136 LE)", fuel: "Benzin", minYear: 2006, maxYear: 2017 },
+                { name: "1.3 DDiS (Z13DT / D13A – 69–75 LE)", fuel: "Dízel", minYear: 2005, maxYear: 2012 },
+                { name: "1.2 Hybrid (K12C / K12D / Z12E – 83–90 LE)", fuel: "Hibrid", minYear: 2017, maxYear: 2026 }
+            ],
+            "Suzuki|Vitara": [
+                { name: "1.0 Boosterjet (K10C – 112 LE)", fuel: "Benzin", minYear: 2018, maxYear: 2020 },
+                { name: "1.4 Boosterjet (K14C / K14D – 129–140 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2026 },
+                { name: "1.6 VVT (M16A – 120 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2018 },
+                { name: "1.6 DDiS (D16AA – 120 LE)", fuel: "Dízel", minYear: 2015, maxYear: 2018 },
+                { name: "1.4 / 1.5 Hybrid (K14D / K15C – 116–129 LE)", fuel: "Hibrid", minYear: 2020, maxYear: 2026 }
+            ],
+            "Toyota|Corolla": [
+                { name: "1.33 / 1.4 VVT-i (1NR-FE / 4ZZ-FE – 97–101 LE)", fuel: "Benzin", minYear: 1999, maxYear: 2018 },
+                { name: "1.2 Turbo (8NR-FTS – 116 LE)", fuel: "Benzin", minYear: 2019, maxYear: 2023 },
+                { name: "1.6 VVT-i / Valvematic (3ZZ-FE / 1ZR-FAE – 110–132 LE)", fuel: "Benzin", minYear: 1999, maxYear: 2019 },
+                { name: "1.4 D-4D (1ND-TV – 90 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2018 },
+                { name: "2.0 D-4D (1CD-FTV / 1AD-FTV – 90–126 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2013 },
+                { name: "1.8 Hybrid (2ZR-FXE – 122–140 LE)", fuel: "Hibrid", minYear: 2019, maxYear: 2026 },
+                { name: "2.0 Hybrid (M20A-FXS – 180–196 LE)", fuel: "Hibrid", minYear: 2019, maxYear: 2026 }
+            ],
+            "Mazda|MX-5": [
+                { name: "1.5 Skyactiv-G (P5-VP – 131–132 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2026 },
+                { name: "1.6 16V (B6ZE – 90–116 LE)", fuel: "Benzin", minYear: 1989, maxYear: 2005 },
+                { name: "1.8 16V / MZR (BP-4W / BP-Z3 / L8-VE – 126–146 LE)", fuel: "Benzin", minYear: 1994, maxYear: 2015 },
+                { name: "2.0 MZR / Skyactiv-G (LF-VE / PE-VPS – 160–184 LE)", fuel: "Benzin", minYear: 2005, maxYear: 2026 }
+            ],
+            "BMW|3-as sorozat": [
+                { name: "316i / 318i (M43 / N42 / N46 / N13 / B38 – 102–156 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2026 },
+                { name: "320i (M52 / M54 / N43 / N20 / B48 – 150–184 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2026 },
+                { name: "325i / 330i (M54 / N52 / N53 / B48 – 192–258 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2026 },
+                { name: "335i / M340i (N54 / N55 / B58 – 306–374 LE)", fuel: "Benzin", minYear: 2006, maxYear: 2026 },
+                { name: "316d / 318d (M47 / N47 / B47 – 116–150 LE)", fuel: "Dízel", minYear: 2001, maxYear: 2026 },
+                { name: "320d (M47 / N47 / B47 – 136–190 LE)", fuel: "Dízel", minYear: 1998, maxYear: 2026 },
+                { name: "330d / 335d (M57 / N57 / B57 – 184–313 LE)", fuel: "Dízel", minYear: 1999, maxYear: 2026 },
+                { name: "320e / 330e Plug-in Hybrid (B48 – 204–292 LE)", fuel: "Hibrid", minYear: 2016, maxYear: 2026 }
+            ],
+            "Audi|A4": [
+                { name: "1.6 / 1.8 T (ALZ / AEB / AVJ / BEX – 102–190 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2008 },
+                { name: "1.4 TFSI (CVNA – 150 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2019 },
+                { name: "1.8 TFSI (CAB / CDHA / CJEB – 120–170 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2015 },
+                { name: "2.0 TFSI (BGB / CDNC / CYRB / DDWA – 150–265 LE)", fuel: "Benzin", minYear: 2004, maxYear: 2025 },
+                { name: "1.9 TDI (AFN / AWX / AVF / BRB – 90–131 LE)", fuel: "Dízel", minYear: 1995, maxYear: 2008 },
+                { name: "2.0 TDI (BLB / CAGA / CGLC / DETA / DTPA – 122–204 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2025 },
+                { name: "2.7 / 3.0 TDI V6 (BPP / CAPA / CLAB / CRTC – 180–286 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2025 }
+            ],
+            "Renault|Megane": [
+                { name: "1.4 / 1.6 16V (K4J / K4M – 98–115 LE)", fuel: "Benzin", minYear: 1999, maxYear: 2016 },
+                { name: "1.2 / 1.3 TCe (H5Ft / H5Ht – 115–160 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2024 },
+                { name: "1.5 dCi (K9K – 85–115 LE)", fuel: "Dízel", minYear: 2002, maxYear: 2024 },
+                { name: "1.6 / 1.9 dCi (R9M / F9Q – 120–130 LE)", fuel: "Dízel", minYear: 2002, maxYear: 2020 },
+                { name: "1.6 E-Tech Plug-in Hybrid (H4M – 160 LE)", fuel: "Hibrid", minYear: 2020, maxYear: 2024 }
+            ],
+            "Renault|Clio": [
+                { name: "1.2 16V (D4F – 75 LE)", fuel: "Benzin", minYear: 2001, maxYear: 2019 },
+                { name: "0.9 / 1.0 TCe (H4Bt / H4D – 90–100 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2026 },
+                { name: "1.5 dCi (K9K – 65–110 LE)", fuel: "Dízel", minYear: 2001, maxYear: 2023 },
+                { name: "1.6 E-Tech Hybrid (H4M – 140–145 LE)", fuel: "Hibrid", minYear: 2020, maxYear: 2026 }
+            ],
+            "Peugeot|308": [
+                { name: "1.2 PureTech (EB2 – 110–130 LE)", fuel: "Benzin", minYear: 2014, maxYear: 2026 },
+                { name: "1.6 VTi / THP (EP6 – 120–175 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2018 },
+                { name: "1.5 / 1.6 BlueHDi (DV5 / DV6 – 90–130 LE)", fuel: "Dízel", minYear: 2007, maxYear: 2026 },
+                { name: "2.0 BlueHDi (DW10 – 150–180 LE)", fuel: "Dízel", minYear: 2013, maxYear: 2021 },
+                { name: "1.6 Hybrid (EP6 – 180–225 LE)", fuel: "Hibrid", minYear: 2021, maxYear: 2026 }
+            ],
+            "Honda|Civic": [
+                { name: "1.4 / 1.5 i-VTEC / VTEC Turbo (L13Z / L15BA – 90–182 LE)", fuel: "Benzin", minYear: 2001, maxYear: 2022 },
+                { name: "1.8 i-VTEC (R18A / R18Z – 140–142 LE)", fuel: "Benzin", minYear: 2006, maxYear: 2017 },
+                { name: "1.6 i-DTEC / 2.2 i-CTDi (N16A / N22A – 120–150 LE)", fuel: "Dízel", minYear: 2006, maxYear: 2021 },
+                { name: "2.0 e:HEV Hybrid (LFC2 – 184 LE)", fuel: "Hibrid", minYear: 2022, maxYear: 2026 }
+            ],
+            "Kia|Ceed": [
+                { name: "1.4 / 1.6 CVVT / GDi (G4FA / G4FD – 99–135 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2019 },
+                { name: "1.0 / 1.5 T-GDi (G3LC / G4LH – 100–160 LE)", fuel: "Benzin", minYear: 2015, maxYear: 2026 },
+                { name: "1.6 CRDi (D4FB / D4FE – 90–136 LE)", fuel: "Dízel", minYear: 2007, maxYear: 2023 }
+            ],
+            "Hyundai|i30": [
+                { name: "1.4 / 1.6 CVVT / GDi (G4FA / G4FD – 99–135 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2019 },
+                { name: "1.0 / 1.5 T-GDi (G3LC / G4LH – 100–160 LE)", fuel: "Benzin", minYear: 2017, maxYear: 2026 },
+                { name: "1.6 CRDi (D4FB / D4FE – 90–136 LE)", fuel: "Dízel", minYear: 2007, maxYear: 2023 }
+            ],
+            "Mercedes-Benz|C-osztály": [
+                { name: "C 180 / C 200 Kompressor / CGI (M271 / M274 / M254 – 143–204 LE)", fuel: "Benzin", minYear: 2000, maxYear: 2026 },
+                { name: "C 200 / C 220 CDI / d (OM646 / OM651 / OM654 – 122–200 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2026 },
+                { name: "C 300 e / de Plug-in Hybrid (M254 / OM654 – 313 LE)", fuel: "Hibrid", minYear: 2019, maxYear: 2026 }
+            ],
+            "Tesla|Model 3": [
+                { name: "Standard Range / RWD (60 kWh LFP – 283–325 LE)", fuel: "Elektromos", minYear: 2019, maxYear: 2026 },
+                { name: "Long Range Dual Motor AWD (75–78 kWh – 441–498 LE)", fuel: "Elektromos", minYear: 2018, maxYear: 2026 },
+                { name: "Performance AWD (78–82 kWh – 460–513 LE)", fuel: "Elektromos", minYear: 2018, maxYear: 2026 }
+            ],
+            "Tesla|Model Y": [
+                { name: "RWD (60 kWh LFP – 299 LE)", fuel: "Elektromos", minYear: 2022, maxYear: 2026 },
+                { name: "Long Range Dual Motor AWD (75–78 kWh – 514 LE)", fuel: "Elektromos", minYear: 2020, maxYear: 2026 },
+                { name: "Performance AWD (78 kWh – 534 LE)", fuel: "Elektromos", minYear: 2020, maxYear: 2026 }
+            ]
         };
 
+        // Általános tartalék motorlista olyan modellekhez, amelyekhez nincs külön ENGINES_BY_MODEL bejegyzés
         const ENGINES_CATALOG = [
-            // Benzin
-            { name: "1.0 Szívóbenzin (60–75 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2026 },
-            { name: "1.0 TSI / EcoBoost / TCe Turbó (95–125 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2026 },
-            { name: "1.2 Szívóbenzin (60–86 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2020 },
-            { name: "1.2 TSI / PureTech / TCe Turbó (86–130 LE)", fuel: "Benzin", minYear: 2010, maxYear: 2026 },
-            { name: "1.3 / 1.33 Szívóbenzin VVT-i / M13A (86–101 LE)", fuel: "Benzin", minYear: 1998, maxYear: 2020 },
-            { name: "1.4 Szívóbenzin 16V (75–100 LE)", fuel: "Benzin", minYear: 1996, maxYear: 2018 },
-            { name: "1.4 TSI / T-Jet / Boosterjet Turbó (122–150 LE)", fuel: "Benzin", minYear: 2007, maxYear: 2026 },
-            { name: "1.5 Szívóbenzin / Skyactiv-G / VTEC (90–131 LE)", fuel: "Benzin", minYear: 2000, maxYear: 2026 },
-            { name: "1.5 TSI / EcoBoost / VTEC Turbo (130–182 LE)", fuel: "Benzin", minYear: 2016, maxYear: 2026 },
-            { name: "1.6 Szívóbenzin 8V / 16V (101–125 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2018 },
-            { name: "1.6 THP / GDI / T-GDI Turbó (135–204 LE)", fuel: "Benzin", minYear: 2008, maxYear: 2026 },
-            { name: "1.8 Szívóbenzin / i-VTEC / MX-5 (125–146 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2016 },
-            { name: "1.8 T / TSI / TFSI Turbó (150–180 LE)", fuel: "Benzin", minYear: 1997, maxYear: 2020 },
-            { name: "2.0 Szívóbenzin / Skyactiv-G (136–165 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
-            { name: "2.0 TSI / TFSI / EcoBoost Turbó (190–310 LE)", fuel: "Benzin", minYear: 2005, maxYear: 2026 },
-            { name: "2.5 / 3.0 Sor6 / V6 Benzin (170–340 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
-            // Dízel
-            { name: "1.3 CDTI / MultiJet Dízel (75–95 LE)", fuel: "Dízel", minYear: 2003, maxYear: 2019 },
-            { name: "1.4 TDI / HDi / D-4D Dízel (68–90 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2018 },
-            { name: "1.5 dCi / BlueHDi / TDCi Dízel (75–130 LE)", fuel: "Dízel", minYear: 2001, maxYear: 2026 },
-            { name: "1.6 TDI / HDi / CRDi / CDTI Dízel (90–136 LE)", fuel: "Dízel", minYear: 2004, maxYear: 2024 },
-            { name: "1.7 CDTI / CRDi Dízel (80–141 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2019 },
-            { name: "1.9 TDI (ALH / ASV / PD TDI 90–150 LE)", fuel: "Dízel", minYear: 1996, maxYear: 2010 },
-            { name: "1.9 CDTI / JTD / dCi Dízel (100–150 LE)", fuel: "Dízel", minYear: 1999, maxYear: 2012 },
-            { name: "2.0 TDI (PD / Common Rail 110–190 LE)", fuel: "Dízel", minYear: 2003, maxYear: 2026 },
-            { name: "2.0 d / CDI / HDi / TDCi / Skyactiv-D (136–204 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2026 },
-            { name: "2.2 / 2.5 / 3.0 V6 / Sor6 Dízel (150–313 LE)", fuel: "Dízel", minYear: 1998, maxYear: 2026 },
-            // Hibrid
-            { name: "1.5 / 1.8 HSD Full Hybrid (Toyota/Lexus 100–140 LE)", fuel: "Hibrid", minYear: 2004, maxYear: 2026 },
-            { name: "2.0 / 2.5 Hybrid / e:HEV (184–222 LE)", fuel: "Hibrid", minYear: 2016, maxYear: 2026 },
-            { name: "1.4 / 1.6 / 2.0 Plug-in Hybrid (PHEV 204–300 LE)", fuel: "Hibrid", minYear: 2015, maxYear: 2026 },
-            // Elektromos
-            { name: "Elektromos hajtás (40–64 kWh akkumulátor)", fuel: "Elektromos", minYear: 2013, maxYear: 2026 },
-            { name: "Elektromos hajtás (75–100 kWh akkumulátor)", fuel: "Elektromos", minYear: 2016, maxYear: 2026 },
-            // Benzin + LPG
-            { name: "1.0 / 1.2 / 1.4 / 1.6 Benzin + LPG gázüzem", fuel: "Benzin + LPG", minYear: 1996, maxYear: 2026 }
+            { name: "1.0 / 1.2 Szívóbenzin (60–85 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
+            { name: "1.0 / 1.2 Turbó benzin (90–130 LE)", fuel: "Benzin", minYear: 2012, maxYear: 2026 },
+            { name: "1.4 / 1.6 Szívóbenzin (75–125 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2020 },
+            { name: "1.4 / 1.5 / 1.6 Turbó benzin (120–180 LE)", fuel: "Benzin", minYear: 2006, maxYear: 2026 },
+            { name: "1.8 / 2.0 Benzin / Turbó (125–250 LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
+            { name: "2.5 / 3.0+ V6 / Sor6 Benzin (170–350+ LE)", fuel: "Benzin", minYear: 1995, maxYear: 2026 },
+            { name: "1.3 / 1.4 / 1.5 Dízel (68–115 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2026 },
+            { name: "1.6 / 1.7 / 1.9 Dízel (90–150 LE)", fuel: "Dízel", minYear: 1995, maxYear: 2026 },
+            { name: "2.0 / 2.2 Dízel (110–200 LE)", fuel: "Dízel", minYear: 1998, maxYear: 2026 },
+            { name: "3.0+ V6 / Sor6 Dízel (180–340 LE)", fuel: "Dízel", minYear: 2000, maxYear: 2026 },
+            { name: "Öntöltő Hibrid (HEV)", fuel: "Hibrid", minYear: 2004, maxYear: 2026 },
+            { name: "Plug-in Hibrid (PHEV)", fuel: "Hibrid", minYear: 2014, maxYear: 2026 },
+            { name: "Tisztán elektromos (EV)", fuel: "Elektromos", minYear: 2011, maxYear: 2026 },
+            { name: "Benzin + LPG (gyári / utólagos)", fuel: "Benzin + LPG", minYear: 1995, maxYear: 2026 }
         ];
 
         const BODY_STYLES = ["Ferdehátú", "Kombi", "Szedán", "SUV / Crossover", "Egyterű (MPV)", "Kupé / Kabrió", "Kishaszongépjármű"];
@@ -967,7 +1182,8 @@
             photos: [],      // [{ id, name, dataUrl, analysis, presets }]
             generalNotes: '',
             showAllMakes: false,
-            dynamicPrices: {}
+            dynamicPrices: {},
+            collapsedCategories: {}
         };
 
         // ==========================================
@@ -1094,7 +1310,8 @@
                 photos: [],
                 generalNotes: '',
                 showAllMakes: false,
-                dynamicPrices: appState.dynamicPrices || {}
+                dynamicPrices: appState.dynamicPrices || {},
+                collapsedCategories: {}
             };
             saveState();
             renderButtonGroups();
@@ -1200,6 +1417,313 @@
             saveState();
         }
 
+        // Motorizáltság mező engedélyezése / tiltása márka és modell alapján
+        function updateEngineFieldAvailability() {
+            const engineInput = document.getElementById('car-engine');
+            const clearBtn = document.getElementById('clear-engine-btn');
+            const toggleBtn = document.getElementById('toggle-engine-btn');
+            const badge = document.getElementById('engine-context-badge');
+            const hasMakeAndModel = Boolean((appState.make || '').trim() && (appState.model || '').trim());
+
+            if (engineInput) {
+                engineInput.disabled = !hasMakeAndModel;
+                if (hasMakeAndModel) {
+                    engineInput.placeholder = 'Válassz a listából vagy írd be...';
+                    engineInput.classList.remove('bg-slate-100', 'dark:bg-slate-800/40', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed', 'border-slate-200', 'dark:border-slate-800');
+                    engineInput.classList.add('bg-slate-50/70', 'dark:bg-slate-800/80', 'text-slate-900', 'dark:text-white', 'border-slate-300', 'dark:border-slate-700');
+                } else {
+                    engineInput.placeholder = 'Előbb válassz márkát és modellt...';
+                    engineInput.classList.add('bg-slate-100', 'dark:bg-slate-800/40', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed', 'border-slate-200', 'dark:border-slate-800');
+                    engineInput.classList.remove('bg-slate-50/70', 'dark:bg-slate-800/80', 'text-slate-900', 'dark:text-white', 'border-slate-300', 'dark:border-slate-700');
+                }
+            }
+            [clearBtn, toggleBtn].forEach(btn => {
+                if (!btn) return;
+                btn.disabled = !hasMakeAndModel;
+                if (hasMakeAndModel) {
+                    btn.classList.remove('text-slate-300', 'dark:text-slate-600', 'cursor-not-allowed');
+                    btn.classList.add('text-slate-400', 'hover:text-slate-700', 'dark:hover:text-slate-200', 'cursor-pointer');
+                } else {
+                    btn.classList.add('text-slate-300', 'dark:text-slate-600', 'cursor-not-allowed');
+                    btn.classList.remove('text-slate-400', 'hover:text-slate-700', 'dark:hover:text-slate-200', 'cursor-pointer');
+                }
+            });
+            if (badge) {
+                if (hasMakeAndModel) {
+                    badge.textContent = `${appState.make} ${appState.model}`;
+                    badge.classList.remove('bg-slate-100', 'text-slate-500', 'dark:bg-slate-800', 'dark:text-slate-400');
+                    badge.classList.add('bg-brand-500/15', 'text-brand-600', 'dark:text-brand-400', 'border-brand-500/30');
+                } else {
+                    badge.textContent = 'Előbb válassz modellt';
+                    badge.classList.add('bg-slate-100', 'text-slate-500', 'dark:bg-slate-800', 'dark:text-slate-400');
+                    badge.classList.remove('bg-brand-500/15', 'text-brand-600', 'dark:text-brand-400', 'border-brand-500/30');
+                }
+            }
+        }
+
+        function renderMakeDropdown(query = '', forceShow = false) {
+            const dd = document.getElementById('make-dropdown');
+            if (!dd) return;
+            const q = (query || '').trim().toLowerCase();
+            const sorted = [...MAKES_DB].sort((a, b) => a.localeCompare(b, 'hu'));
+            const filtered = q ? sorted.filter(m => m.toLowerCase().includes(q)) : sorted;
+
+            if (filtered.length === 0) {
+                dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Nincs találat a listában (egyéni márka is beírható).</div>`;
+            } else {
+                dd.innerHTML = filtered.map(make => `
+                    <button type="button" onclick="selectMake('${make.replace(/'/g, "\\'")}')"
+                        class="w-full text-left px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700 hover:text-brand-600 dark:hover:text-brand-400 transition-colors cursor-pointer">
+                        ${make}
+                    </button>
+                `).join('');
+            }
+            if (forceShow) dd.classList.remove('hidden');
+        }
+
+        function selectMake(make) {
+            appState.make = make;
+            const makeInput = document.getElementById('car-make');
+            if (makeInput) makeInput.value = make;
+            document.getElementById('make-dropdown')?.classList.add('hidden');
+            appState.model = '';
+            appState.engine = '';
+            const modelInput = document.getElementById('car-model');
+            const engineInput = document.getElementById('car-engine');
+            if (modelInput) modelInput.value = '';
+            if (engineInput) engineInput.value = '';
+            updateEngineFieldAvailability();
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+            if (modelInput) {
+                modelInput.focus();
+                renderModelDropdown('', true);
+            }
+        }
+
+        function renderModelDropdown(query = '', forceShow = false) {
+            const dd = document.getElementById('model-dropdown');
+            if (!dd) return;
+            const matchedMake = Object.keys(MODELS_BY_MAKE).find(k => k.toLowerCase() === (appState.make || '').toLowerCase());
+            const list = matchedMake ? [...MODELS_BY_MAKE[matchedMake]].sort((a, b) => a.localeCompare(b, 'hu')) : [];
+            const q = (query || '').trim().toLowerCase();
+            const filtered = q ? list.filter(m => m.toLowerCase().includes(q)) : list;
+
+            if (!matchedMake) {
+                dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Előbb válassz márkát, vagy írd be a modellt kézzel.</div>`;
+            } else if (filtered.length === 0) {
+                dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Nincs találat (egyéni modell is beírható).</div>`;
+            } else {
+                dd.innerHTML = filtered.map(model => `
+                    <button type="button" onclick="selectModel('${model.replace(/'/g, "\\'")}')"
+                        class="w-full text-left px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700 hover:text-brand-600 dark:hover:text-brand-400 transition-colors cursor-pointer">
+                        ${model}
+                    </button>
+                `).join('');
+            }
+            if (forceShow) dd.classList.remove('hidden');
+        }
+
+        function selectModel(model) {
+            appState.model = model;
+            const modelInput = document.getElementById('car-model');
+            if (modelInput) modelInput.value = model;
+            document.getElementById('model-dropdown')?.classList.add('hidden');
+            appState.engine = '';
+            const engineInput = document.getElementById('car-engine');
+            if (engineInput) engineInput.value = '';
+            updateEngineFieldAvailability();
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function renderEngineDropdown(query = '', forceShow = false) {
+            const dd = document.getElementById('engine-dropdown');
+            if (!dd) return;
+            const makeKey = Object.keys(MODELS_BY_MAKE).find(k => k.toLowerCase() === (appState.make || '').toLowerCase()) || appState.make;
+            const modelKey = `${makeKey}|${appState.model}`;
+            const specificList = ENGINES_BY_MODEL[modelKey];
+            let list = Array.isArray(specificList) && specificList.length > 0 ? specificList : ENGINES_CATALOG;
+
+            if (appState.fuel) {
+                list = list.filter(e => e.fuel === appState.fuel);
+            }
+            const yearNum = parseInt(appState.year, 10);
+            if (!isNaN(yearNum) && yearNum >= 1950 && yearNum <= 2030) {
+                const yearFiltered = list.filter(e => (!e.minYear || yearNum >= e.minYear) && (!e.maxYear || yearNum <= e.maxYear));
+                if (yearFiltered.length > 0) list = yearFiltered;
+            }
+            const q = (query || '').trim().toLowerCase();
+            const filtered = q ? list.filter(e => e.name.toLowerCase().includes(q)) : list;
+
+            if (filtered.length === 0) {
+                dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Nincs találat (egyéni motoradat is beírható).</div>`;
+            } else {
+                dd.innerHTML = filtered.map(e => `
+                    <button type="button" onclick="selectEngine('${e.name.replace(/'/g, "\\'")}')"
+                        class="w-full text-left px-3.5 py-2 hover:bg-brand-50 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">${e.name}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">${e.fuel}</span>
+                    </button>
+                `).join('');
+            }
+            if (forceShow) dd.classList.remove('hidden');
+        }
+
+        function selectEngine(engineName) {
+            appState.engine = engineName;
+            const el = document.getElementById('car-engine');
+            if (el) el.value = engineName;
+            document.getElementById('engine-dropdown')?.classList.add('hidden');
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function setupOutsideClickHandlers() {
+            document.addEventListener('click', (e) => {
+                if (!document.getElementById('make-dropdown-wrapper')?.contains(e.target)) {
+                    document.getElementById('make-dropdown')?.classList.add('hidden');
+                }
+                if (!document.getElementById('model-dropdown-wrapper')?.contains(e.target)) {
+                    document.getElementById('model-dropdown')?.classList.add('hidden');
+                }
+                if (!document.getElementById('engine-dropdown-wrapper')?.contains(e.target)) {
+                    document.getElementById('engine-dropdown')?.classList.add('hidden');
+                }
+            });
+        }
+
+        // OBD mód és hibakód elemző függvények
+        function setObdMode(hasObd, silent = false) {
+            appState.hasObd = Boolean(hasObd);
+            const btnYes = document.getElementById('btn-obd-yes');
+            const btnNo = document.getElementById('btn-obd-no');
+            const iconYes = document.getElementById('icon-obd-yes');
+            const iconNo = document.getElementById('icon-obd-no');
+            const panel = document.getElementById('obd-dtc-decoder-panel');
+
+            if (btnYes && btnNo) {
+                if (appState.hasObd) {
+                    btnYes.className = 'tap-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-brand-500 bg-brand-50/70 dark:bg-brand-500/15 text-slate-900 dark:text-white transition-all cursor-pointer flex items-start gap-3.5 shadow-sm';
+                    if (iconYes) iconYes.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-brand-500 text-white';
+                    btnNo.className = 'tap-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:border-slate-300 transition-all cursor-pointer flex items-start gap-3.5';
+                    if (iconNo) iconNo.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                } else {
+                    btnNo.className = 'tap-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-brand-500 bg-brand-50/70 dark:bg-brand-500/15 text-slate-900 dark:text-white transition-all cursor-pointer flex items-start gap-3.5 shadow-sm';
+                    if (iconNo) iconNo.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-brand-500 text-white';
+                    btnYes.className = 'tap-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:border-slate-300 transition-all cursor-pointer flex items-start gap-3.5';
+                    if (iconYes) iconYes.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                }
+            }
+            if (panel) {
+                panel.classList.toggle('hidden', !appState.hasObd);
+            }
+            if (!silent) {
+                renderChecklist();
+                updateAllCalculations();
+                saveState();
+            }
+        }
+
+        function quickFillObdCode(code) {
+            const input = document.getElementById('obd-code-input');
+            if (input) {
+                input.value = code;
+                handleObdCodeInput(code);
+            }
+        }
+
+        function clearObdCodeInput() {
+            const input = document.getElementById('obd-code-input');
+            if (input) input.value = '';
+            const res = document.getElementById('obd-diagnosis-result');
+            if (res) {
+                res.classList.add('hidden');
+                res.innerHTML = '';
+            }
+        }
+
+        function handleObdCodeInput(raw) {
+            const code = (raw || '').trim().toUpperCase();
+            const res = document.getElementById('obd-diagnosis-result');
+            if (!res) return;
+            if (!code || code.length < 4) {
+                res.classList.add('hidden');
+                return;
+            }
+            const entry = DTC_DATABASE[code];
+            if (entry) {
+                res.innerHTML = `
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <span class="px-2 py-0.5 rounded bg-brand-500 text-white font-mono font-extrabold text-xs">${code}</span>
+                            <span class="ml-2 text-xs font-bold text-amber-400">Súlyosság: ${entry.severity}</span>
+                            <h4 class="font-bold text-sm text-white mt-1.5">${entry.title}</h4>
+                            <p class="text-xs text-slate-300 mt-0.5">${entry.desc}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold">Becsült költség</span>
+                            <span class="text-sm font-black text-emerald-400">${formatFt(entry.badCost)}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                res.innerHTML = `
+                    <div class="text-xs text-slate-300">
+                        <span class="px-2 py-0.5 rounded bg-slate-700 text-white font-mono font-bold mr-1.5">${code}</span>
+                        Egyedi hibakód – kattints a <strong>Hozzáadás a hibákhoz</strong> gombra a rögzítéshez (alapértelmezett költség: 45 000 Ft).
+                    </div>
+                `;
+            }
+            res.classList.remove('hidden');
+        }
+
+        function handleObdCodeKeydown(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addDecodedObdToDefects();
+            }
+        }
+
+        function addDecodedObdToDefects() {
+            const input = document.getElementById('obd-code-input');
+            const code = (input?.value || '').trim().toUpperCase();
+            if (!code) return;
+            const entry = DTC_DATABASE[code];
+            appState.obdCodes = appState.obdCodes || [];
+            if (!appState.obdCodes.some(c => c.code === code)) {
+                appState.obdCodes.push({
+                    code,
+                    title: entry ? entry.title : 'Egyedi diagnosztikai hibakód',
+                    cost: entry ? entry.badCost : 45000,
+                    desc: entry ? entry.desc : ''
+                });
+            }
+            clearObdCodeInput();
+            renderRecordedObdList();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function updateObdCodeCost(code, rawVal) {
+            const item = (appState.obdCodes || []).find(c => c.code === code);
+            if (item) {
+                item.cost = parseNumeric(rawVal);
+                updateAllCalculations();
+                saveState();
+            }
+        }
+
+        function removeObdCode(code) {
+            appState.obdCodes = (appState.obdCodes || []).filter(c => c.code !== code);
+            renderRecordedObdList();
+            updateAllCalculations();
+            saveState();
+        }
+
         // Márka legördülő
         function toggleShowAllMakes() {
             appState.showAllMakes = !appState.showAllMakes;
@@ -1234,44 +1758,43 @@
         }
 
         function handleMakeKeydown(e) {
-            if (e.key === 'Escape') document.getElementById('make-dropdown')?.classList.add('hidden');
-        }
-
-        function renderMakeDropdown(query, show) {
-            const dd = document.getElementById('make-dropdown');
-            if (!dd) return;
-            const q = (query || '').trim().toLowerCase();
-            const sourceList = (appState.showAllMakes || q.length > 0) ? MAKES_DB : MAKES_DB.slice(0, 25);
-            const filtered = q ? sourceList.filter(m => m.toLowerCase().includes(q)) : sourceList;
-
-            if (!show || filtered.length === 0) {
-                dd.classList.add('hidden');
+            if (e.key === 'Escape') {
+                document.getElementById('make-dropdown')?.classList.add('hidden');
                 return;
             }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const raw = (e.target.value || '').trim();
+                if (!raw) return;
 
-            dd.innerHTML = filtered.map(make => `
-                <button type="button" onclick="selectMake('${make.replace(/'/g, "\\'")}')"
-                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-between cursor-pointer">
-                    <span>${make}</span>
-                    ${appState.make === make ? '<i class="fa-solid fa-check text-brand-500 text-xs"></i>' : ''}
-                </button>
-            `).join('');
-            dd.classList.remove('hidden');
-        }
+                // Ellenőrizzük, hogy egybeírták-e a márkát és a modellt (pl. "Volkswagen Golf", "Mazda MX-5")
+                const lowerRaw = raw.toLowerCase();
+                const matchedMakeKey = Object.keys(MODELS_BY_MAKE)
+                    .sort((a, b) => b.length - a.length)
+                    .find(m => lowerRaw.startsWith(m.toLowerCase() + ' '));
 
-        function selectMake(make) {
-            appState.make = make;
-            const input = document.getElementById('car-make');
-            if (input) input.value = make;
-            document.getElementById('make-dropdown')?.classList.add('hidden');
-            updateEngineFieldAvailability();
-            renderChecklist();
-            updateAllCalculations();
-            saveState();
-            const modelInput = document.getElementById('car-model');
-            if (modelInput) {
-                modelInput.focus();
-                renderModelDropdown('', true);
+                if (matchedMakeKey) {
+                    const remainder = raw.slice(matchedMakeKey.length).trim();
+                    selectMake(matchedMakeKey);
+                    if (remainder) {
+                        const modelList = MODELS_BY_MAKE[matchedMakeKey] || [];
+                        const lowerRem = remainder.toLowerCase();
+                        const matchedModel = modelList.find(mod => mod.toLowerCase() === lowerRem)
+                            || modelList.find(mod => mod.toLowerCase().startsWith(lowerRem))
+                            || modelList.find(mod => mod.toLowerCase().includes(lowerRem))
+                            || remainder;
+                        selectModel(matchedModel);
+                        return;
+                    }
+                }
+
+                // Ha csak márka lett beírva: az első találat kiválasztása
+                const sourceList = [...MAKES_DB].sort((a, b) => a.localeCompare(b, 'hu'));
+                const exact = sourceList.find(m => m.toLowerCase() === lowerRaw);
+                const starts = sourceList.find(m => m.toLowerCase().startsWith(lowerRaw));
+                const includes = sourceList.find(m => m.toLowerCase().includes(lowerRaw));
+                const bestMake = exact || starts || includes || raw;
+                selectMake(bestMake);
             }
         }
 
@@ -1299,75 +1822,24 @@
         }
 
         function handleModelKeydown(e) {
-            if (e.key === 'Escape') document.getElementById('model-dropdown')?.classList.add('hidden');
-        }
-
-        function renderModelDropdown(query, show) {
-            const dd = document.getElementById('model-dropdown');
-            if (!dd) return;
-            const matchedMake = Object.keys(MODELS_BY_MAKE).find(k => k.toLowerCase() === (appState.make || '').toLowerCase());
-            const list = matchedMake ? MODELS_BY_MAKE[matchedMake] : [];
-            const q = (query || '').trim().toLowerCase();
-            const filtered = q ? list.filter(m => m.toLowerCase().includes(q)) : list;
-
-            if (!show || filtered.length === 0) {
-                dd.classList.add('hidden');
+            if (e.key === 'Escape') {
+                document.getElementById('model-dropdown')?.classList.add('hidden');
                 return;
             }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const raw = (e.target.value || '').trim();
+                if (!raw) return;
 
-            dd.innerHTML = filtered.map(model => `
-                <button type="button" onclick="selectModel('${model.replace(/'/g, "\\'")}')"
-                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-between cursor-pointer">
-                    <span>${model}</span>
-                    ${appState.model === model ? '<i class="fa-solid fa-check text-brand-500 text-xs"></i>' : ''}
-                </button>
-            `).join('');
-            dd.classList.remove('hidden');
-        }
+                const matchedMake = Object.keys(MODELS_BY_MAKE).find(k => k.toLowerCase() === (appState.make || '').toLowerCase());
+                const list = matchedMake ? MODELS_BY_MAKE[matchedMake] : [];
+                const lowerRaw = raw.toLowerCase();
+                const exact = list.find(m => m.toLowerCase() === lowerRaw);
+                const starts = list.find(m => m.toLowerCase().startsWith(lowerRaw));
+                const includes = list.find(m => m.toLowerCase().includes(lowerRaw));
+                const bestModel = exact || starts || includes || raw;
 
-        function selectModel(model) {
-            appState.model = model;
-            const input = document.getElementById('car-model');
-            if (input) input.value = model;
-            document.getElementById('model-dropdown')?.classList.add('hidden');
-            updateEngineFieldAvailability();
-            updateAllCalculations();
-            saveState();
-        }
-
-        // Motor legördülő
-        function updateEngineFieldAvailability() {
-            const engineInput = document.getElementById('car-engine');
-            const clearBtn = document.getElementById('clear-engine-btn');
-            const toggleBtn = document.getElementById('toggle-engine-btn');
-            const badge = document.getElementById('engine-context-badge');
-            if (!engineInput) return;
-
-            const ready = Boolean((appState.make || '').trim() && (appState.model || '').trim());
-            engineInput.disabled = !ready;
-            if (clearBtn) clearBtn.disabled = !ready;
-            if (toggleBtn) toggleBtn.disabled = !ready;
-
-            if (ready) {
-                engineInput.placeholder = 'Válassz a listából vagy írd be (pl. 1.9 TDI 110 LE)...';
-                engineInput.classList.remove('bg-slate-100', 'dark:bg-slate-800/40', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed');
-                engineInput.classList.add('bg-slate-50/70', 'dark:bg-slate-800/80', 'text-slate-900', 'dark:text-white');
-                if (clearBtn) { clearBtn.classList.remove('text-slate-300', 'cursor-not-allowed'); clearBtn.classList.add('text-slate-400', 'hover:text-slate-600', 'cursor-pointer'); }
-                if (toggleBtn) { toggleBtn.classList.remove('text-slate-300', 'cursor-not-allowed'); toggleBtn.classList.add('text-slate-400', 'hover:text-slate-700', 'cursor-pointer'); }
-                if (badge) {
-                    badge.textContent = `${appState.make} ${appState.model}`;
-                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30';
-                }
-            } else {
-                engineInput.placeholder = 'Előbb válassz márkát és modellt...';
-                engineInput.classList.add('bg-slate-100', 'dark:bg-slate-800/40', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed');
-                engineInput.classList.remove('bg-slate-50/70', 'dark:bg-slate-800/80', 'text-slate-900', 'dark:text-white');
-                if (clearBtn) { clearBtn.classList.add('text-slate-300', 'cursor-not-allowed'); clearBtn.classList.remove('text-slate-400', 'hover:text-slate-600', 'cursor-pointer'); }
-                if (toggleBtn) { toggleBtn.classList.add('text-slate-300', 'cursor-not-allowed'); toggleBtn.classList.remove('text-slate-400', 'hover:text-slate-700', 'cursor-pointer'); }
-                if (badge) {
-                    badge.textContent = 'Előbb válassz modellt';
-                    badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
-                }
+                selectModel(bestModel);
             }
         }
 
@@ -1393,216 +1865,16 @@
         }
 
         function handleEngineKeydown(e) {
-            if (e.key === 'Escape') document.getElementById('engine-dropdown')?.classList.add('hidden');
-        }
-
-        function renderEngineDropdown(query, show) {
-            const dd = document.getElementById('engine-dropdown');
-            if (!dd) return;
-            const q = (query || '').trim().toLowerCase();
-            const yearNum = parseInt(appState.year, 10);
-
-            const filtered = ENGINES_CATALOG.filter(eng => {
-                if (appState.fuel && eng.fuel !== appState.fuel) return false;
-                if (!isNaN(yearNum) && yearNum >= 1950 && yearNum <= 2030) {
-                    if (yearNum < eng.minYear - 2 || yearNum > eng.maxYear + 2) return false;
-                }
-                if (q && !eng.name.toLowerCase().includes(q)) return false;
-                return true;
-            });
-
-            if (!show || filtered.length === 0) {
-                dd.classList.add('hidden');
+            if (e.key === 'Escape') {
+                document.getElementById('engine-dropdown')?.classList.add('hidden');
                 return;
             }
-
-            dd.innerHTML = filtered.map(eng => `
-                <button type="button" onclick="selectEngine('${eng.name.replace(/'/g, "\\'")}', '${eng.fuel}')"
-                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-between gap-2 cursor-pointer">
-                    <span>${eng.name}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0">${eng.fuel}</span>
-                </button>
-            `).join('');
-            dd.classList.remove('hidden');
-        }
-
-        function selectEngine(engineName, fuel) {
-            appState.engine = engineName;
-            const input = document.getElementById('car-engine');
-            if (input) input.value = engineName;
-            if (!appState.fuel && fuel) {
-                appState.fuel = fuel;
-                renderButtonGroups();
-            }
-            document.getElementById('engine-dropdown')?.classList.add('hidden');
-            renderChecklist();
-            updateAllCalculations();
-            saveState();
-        }
-
-        function setupOutsideClickHandlers() {
-            document.addEventListener('click', (e) => {
-                if (!document.getElementById('make-dropdown-wrapper')?.contains(e.target)) {
-                    document.getElementById('make-dropdown')?.classList.add('hidden');
-                }
-                if (!document.getElementById('model-dropdown-wrapper')?.contains(e.target)) {
-                    document.getElementById('model-dropdown')?.classList.add('hidden');
-                }
-                if (!document.getElementById('engine-dropdown-wrapper')?.contains(e.target)) {
-                    document.getElementById('engine-dropdown')?.classList.add('hidden');
-                }
-            });
-        }
-
-        // ==========================================
-        // 7. OBD SCANNER MÓD & DTC KERESŐ
-        // ==========================================
-        function setObdMode(hasObd, skipSave = false) {
-            appState.hasObd = Boolean(hasObd);
-
-            const btnYes = document.getElementById('btn-obd-yes');
-            const btnNo = document.getElementById('btn-obd-no');
-            const iconYes = document.getElementById('icon-obd-yes');
-            const iconNo = document.getElementById('icon-obd-no');
-            const panel = document.getElementById('obd-dtc-decoder-panel');
-
-            const activeClasses = ['border-brand-500', 'bg-brand-50/60', 'dark:bg-brand-500/15', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
-            const inactiveClasses = ['border-slate-200', 'dark:border-slate-700', 'bg-slate-50/60', 'dark:bg-slate-800/50', 'text-slate-600', 'dark:text-slate-400', 'hover:border-slate-300'];
-
-            if (btnYes && btnNo) {
-                if (appState.hasObd) {
-                    btnYes.classList.remove(...inactiveClasses);
-                    btnYes.classList.add(...activeClasses);
-                    btnNo.classList.remove(...activeClasses);
-                    btnNo.classList.add(...inactiveClasses);
-                    if (iconYes) iconYes.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-brand-500 text-white';
-                    if (iconNo) iconNo.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
-                } else {
-                    btnNo.classList.remove(...inactiveClasses);
-                    btnNo.classList.add(...activeClasses);
-                    btnYes.classList.remove(...activeClasses);
-                    btnYes.classList.add(...inactiveClasses);
-                    if (iconNo) iconNo.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-brand-500 text-white';
-                    if (iconYes) iconYes.className = 'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-lg bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
-                }
-            }
-
-            if (panel) {
-                if (appState.hasObd) {
-                    panel.classList.remove('hidden');
-                } else {
-                    panel.classList.add('hidden');
-                }
-            }
-
-            renderChecklist();
-            if (!skipSave) saveState();
-        }
-
-        function decodeObdCode(rawCode) {
-            const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (!code) return null;
-            if (DTC_DATABASE[code]) {
-                return { code, ...DTC_DATABASE[code] };
-            }
-            const prefix = code[0];
-            let systemName = 'Általános járműrendszer hibakód';
-            let defaultCost = 45000;
-            if (prefix === 'P') { systemName = 'Hajtáslánc / Motor / Váltó hibakód'; defaultCost = 55000; }
-            else if (prefix === 'C') { systemName = 'Futómű / ABS / ESP hibakód'; defaultCost = 45000; }
-            else if (prefix === 'B') { systemName = 'Karosszéria / Légzsák / Komfort modul hibakód'; defaultCost = 35000; }
-            else if (prefix === 'U') { systemName = 'CAN-busz / Kommunikációs hálózati hiba'; defaultCost = 40000; }
-
-            return {
-                code,
-                title: `${code} – ${systemName}`,
-                severity: 'Ellenőrzendő',
-                warnCost: Math.round(defaultCost * 0.6),
-                badCost: defaultCost,
-                desc: 'Gyártóspecifikus vagy általános diagnosztikai hibakód. Javasolt élőadat-ellenőrzés és célzott bemérés.'
-            };
-        }
-
-        function handleObdCodeInput(val) {
-            const resultBox = document.getElementById('obd-diagnosis-result');
-            if (!resultBox) return;
-            const info = decodeObdCode(val);
-            if (!info || info.code.length < 3) {
-                resultBox.classList.add('hidden');
-                return;
-            }
-            resultBox.innerHTML = `
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded bg-brand-500 text-white font-mono font-extrabold text-xs">${info.code}</span>
-                            <span class="font-bold text-sm text-white">${info.title}</span>
-                        </div>
-                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${info.desc}</p>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <span class="text-[11px] text-slate-400 block">Becsült javítás:</span>
-                        <span class="text-sm font-extrabold text-brand-400">${formatFt(info.badCost)}</span>
-                    </div>
-                </div>
-            `;
-            resultBox.classList.remove('hidden');
-        }
-
-        function handleObdCodeKeydown(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                addDecodedObdToDefects();
-            }
-        }
-
-        function quickFillObdCode(code) {
-            const input = document.getElementById('obd-code-input');
-            if (input) {
-                input.value = code;
-                handleObdCodeInput(code);
-            }
-        }
-
-        function clearObdCodeInput() {
-            const input = document.getElementById('obd-code-input');
-            if (input) input.value = '';
-            document.getElementById('obd-diagnosis-result')?.classList.add('hidden');
-        }
-
-        function addDecodedObdToDefects() {
-            const input = document.getElementById('obd-code-input');
-            if (!input) return;
-            const info = decodeObdCode(input.value);
-            if (!info || info.code.length < 3) return;
-
-            const existingIdx = appState.obdCodes.findIndex(item => item.code === info.code);
-            if (existingIdx === -1) {
-                appState.obdCodes.push({
-                    code: info.code,
-                    title: info.title,
-                    cost: info.badCost,
-                    desc: info.desc
-                });
-            }
-            clearObdCodeInput();
-            renderRecordedObdList();
-            updateAllCalculations();
-            saveState();
-        }
-
-        function removeObdCode(code) {
-            appState.obdCodes = appState.obdCodes.filter(item => item.code !== code);
-            renderRecordedObdList();
-            updateAllCalculations();
-            saveState();
-        }
-
-        function updateObdCodeCost(code, rawVal) {
-            const num = parseNumeric(rawVal);
-            const item = appState.obdCodes.find(i => i.code === code);
-            if (item) {
-                item.cost = num;
+                const raw = (e.target.value || '').trim();
+                if (!raw) return;
+                document.getElementById('engine-dropdown')?.classList.add('hidden');
+                appState.engine = raw;
                 updateAllCalculations();
                 saveState();
             }
@@ -1881,6 +2153,13 @@
             saveState();
         }
 
+        function toggleCategoryCollapse(catId) {
+            if (!appState.collapsedCategories) appState.collapsedCategories = {};
+            appState.collapsedCategories[catId] = !appState.collapsedCategories[catId];
+            renderChecklist();
+            saveState();
+        }
+
         function renderChecklist() {
             const root = document.getElementById('checklist-categories-root');
             if (!root) return;
@@ -1991,13 +2270,27 @@
                     `;
                 }).join('');
 
+                const evaluatedInCat = cat.items.filter(item => Boolean(appState.evaluations[item.id])).length;
+                const isCollapsed = Boolean(appState.collapsedCategories && appState.collapsedCategories[cat.id]);
+
                 return `
-                    <div class="space-y-3">
-                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
-                            <i class="fa-solid ${cat.icon} text-brand-500"></i>
-                            <span>${cat.title}</span>
-                        </h3>
-                        <div class="space-y-2.5">${itemsHtml}</div>
+                    <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-850/30 overflow-hidden transition-colors">
+                        <button type="button" onclick="toggleCategoryCollapse('${cat.id}')"
+                            class="w-full px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer">
+                            <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5 min-w-0">
+                                <i class="fa-solid ${cat.icon} text-brand-500 shrink-0"></i>
+                                <span class="truncate">${cat.title}</span>
+                            </span>
+                            <span class="flex items-center gap-2 shrink-0">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                    ${evaluatedInCat} / ${cat.items.length}
+                                </span>
+                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : 'rotate-0'}"></i>
+                            </span>
+                        </button>
+                        <div class="${isCollapsed ? 'hidden' : 'p-3 sm:p-4 pt-2 space-y-2.5 border-t border-slate-200/70 dark:border-slate-800'}">
+                            ${itemsHtml}
+                        </div>
                     </div>
                 `;
             }).join('');
