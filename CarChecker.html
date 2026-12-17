@@ -1183,7 +1183,8 @@
             generalNotes: '',
             showAllMakes: false,
             dynamicPrices: {},
-            collapsedCategories: {}
+            collapsedCategories: {},
+            focusedItemId: null
         };
 
         // ==========================================
@@ -1913,12 +1914,12 @@
         // 8. KÉPFELTÖLTÉS ÉS HELYI INTELLIGENS ELEMZÉS
         // ==========================================
         const PHOTO_QUICK_PRESETS = [
-            { label: "Rozsdásodás / Küszöb", cost: 95000 },
-            { label: "Fényezési hiba / Horpadás", cost: 65000 },
-            { label: "Olajszivárgás motortérben", cost: 55000 },
-            { label: "Kopott féktárcsa / betét", cost: 65000 },
-            { label: "Kopott / repedezett gumi", cost: 80000 },
-            { label: "Utastér kopás / sérülés", cost: 35000 }
+            { label: "Rozsdásodás / Küszöb", cost: 95000, targetItemId: "body_rust", catId: "cat_body" },
+            { label: "Fényezési hiba / Horpadás", cost: 65000, targetItemId: "body_paint", catId: "cat_body" },
+            { label: "Olajszivárgás motortérben", cost: 55000, targetItemId: "eng_leaks", catId: "cat_engine" },
+            { label: "Kopott féktárcsa / betét", cost: 65000, targetItemId: "chs_brakes", catId: "cat_chassis" },
+            { label: "Kopott / repedezett gumi", cost: 80000, targetItemId: "chs_tires", catId: "cat_chassis" },
+            { label: "Utastér kopás / sérülés", cost: 35000, targetItemId: "int_wear", catId: "cat_interior" }
         ];
 
         function handlePhotoDragOver(e) {
@@ -1969,26 +1970,61 @@
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, w, h);
 
-                // Helyi vizuális előszűrés (rozsda/vörösesbarna és sötét olajos tónusok aránya)
+                // Helyi vizuális előszűrés és kiemelendő zónák meghatározása
                 const imgData = ctx.getImageData(0, 0, w, h).data;
                 let rustPixels = 0;
                 let darkPixels = 0;
                 const step = 16;
                 let sampled = 0;
-                for (let i = 0; i < imgData.length; i += 4 * step) {
-                    const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-                    sampled++;
-                    if (r > 95 && r > g * 1.28 && g > b * 1.15 && r < 215) rustPixels++;
-                    if (r < 48 && g < 48 && b < 48) darkPixels++;
+                const gridCols = 4, gridRows = 4;
+                const zoneScores = Array.from({ length: gridRows * gridCols }, () => ({ rust: 0, dark: 0, total: 0 }));
+
+                for (let y = 0; y < h; y += 4) {
+                    for (let x = 0; x < w; x += 4) {
+                        const idx = (y * w + x) * 4;
+                        const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+                        const gx = Math.min(gridCols - 1, Math.floor((x / w) * gridCols));
+                        const gy = Math.min(gridRows - 1, Math.floor((y / h) * gridRows));
+                        const z = zoneScores[gy * gridCols + gx];
+                        z.total++;
+                        sampled++;
+
+                        if (r > 95 && r > g * 1.28 && g > b * 1.15 && r < 215) {
+                            rustPixels++;
+                            z.rust++;
+                        }
+                        if (r < 48 && g < 48 && b < 48) {
+                            darkPixels++;
+                            z.dark++;
+                        }
+                    }
                 }
                 const rustRatio = sampled ? (rustPixels / sampled) : 0;
                 const darkRatio = sampled ? (darkPixels / sampled) : 0;
 
-                let analysisText = 'Kép rögzítve. Válassz gyorshibát alább, ha sérülés látható rajta.';
+                // Gyanús területek (hotspotok) keresése
+                const highlights = [];
+                zoneScores.forEach((z, i) => {
+                    if (!z.total) return;
+                    const gx = i % gridCols;
+                    const gy = Math.floor(i / gridCols);
+                    const rRate = z.rust / z.total;
+                    const dRate = z.dark / z.total;
+                    if (rustRatio > 0.10 && rRate > 0.22) {
+                        highlights.push({ x: gx * 25, y: gy * 25, w: 25, h: 25, type: 'rust', label: 'Korrózió gyanús zóna' });
+                    } else if (darkRatio > 0.35 && dRate > 0.65 && rustRatio <= 0.10) {
+                        highlights.push({ x: gx * 25, y: gy * 25, w: 25, h: 25, type: 'oil', label: 'Sötét / olajos zóna' });
+                    }
+                });
+
+                let analysisText = 'Kép rögzítve. Kattints a képre a kiemeléshez vagy válassz gyorshibát alább!';
+                let suggestedTarget = null;
                 if (rustRatio > 0.14) {
-                    analysisText = 'Figyelem: Vörösesbarna / oxidációs tónusok észlelhetők – ellenőrizd a korróziót!';
+                    analysisText = 'Figyelem: Vörösesbarna / oxidációs tónusok észlelhetők – kattints a képre a gyanús zóna kiemeléséhez!';
+                    suggestedTarget = { itemId: 'body_rust', catId: 'cat_body', label: 'Küszöbök, sárvédőívek és alváz korróziója' };
                 } else if (darkRatio > 0.42) {
-                    analysisText = 'Motortéri / sötét környezet érzékelve – ellenőrizd az olaj- és folyadéknyomokat!';
+                    analysisText = 'Motortéri / sötét környezet érzékelve – kattints a képre az ellenőrizendő pontok kiemeléséhez!';
+                    suggestedTarget = { itemId: 'eng_leaks', catId: 'cat_engine', label: 'Olaj- és hűtőfolyadék szivárgások' };
                 }
 
                 const compressedUrl = canvas.toDataURL('image/jpeg', 0.72);
@@ -1996,7 +2032,10 @@
                     id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                     name: fileName || 'Helyszíni fotó',
                     dataUrl: compressedUrl,
-                    analysis: analysisText
+                    analysis: analysisText,
+                    highlights: highlights.slice(0, 6),
+                    suggestedTarget,
+                    showHighlights: false
                 });
 
                 renderUploadedPhotos();
@@ -2006,6 +2045,35 @@
             img.src = dataUrl;
         }
 
+        function togglePhotoHighlight(photoId) {
+            const photo = appState.photos.find(p => p.id === photoId);
+            if (!photo) return;
+            photo.showHighlights = !photo.showHighlights;
+            renderUploadedPhotos();
+            if (photo.showHighlights && photo.suggestedTarget) {
+                highlightChecklistItem(photo.suggestedTarget.catId, photo.suggestedTarget.itemId);
+            }
+            saveState();
+        }
+
+        function highlightChecklistItem(catId, itemId) {
+            // Ha a kategória össze van csukva, nyissuk ki
+            if (appState.collapsedCategories && appState.collapsedCategories[catId]) {
+                appState.collapsedCategories[catId] = false;
+                renderChecklist();
+            }
+            setTimeout(() => {
+                const targetEl = document.getElementById(`check-item-${itemId}`);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetEl.classList.add('ring-4', 'ring-brand-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'scale-[1.01]');
+                    setTimeout(() => {
+                        targetEl.classList.remove('ring-4', 'ring-brand-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'scale-[1.01]');
+                    }, 2600);
+                }
+            }, 120);
+        }
+
         function removePhoto(photoId) {
             appState.photos = appState.photos.filter(p => p.id !== photoId);
             renderUploadedPhotos();
@@ -2013,7 +2081,7 @@
             saveState();
         }
 
-        function addQuickPresetToPhoto(label, cost) {
+        function addQuickPresetToPhoto(label, cost, catId, targetItemId) {
             appState.customDefects.push({
                 id: 'cd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 name: `Fotón rögzített hiba: ${label}`,
@@ -2022,6 +2090,9 @@
             renderCustomDefects();
             updateAllCalculations();
             saveState();
+            if (catId && targetItemId) {
+                highlightChecklistItem(catId, targetItemId);
+            }
         }
 
         function renderUploadedPhotos() {
@@ -2037,11 +2108,32 @@
                 return;
             }
 
-            grid.innerHTML = appState.photos.map(photo => `
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 overflow-hidden flex flex-col">
-                    <div class="relative h-40 bg-slate-900">
-                        <img src="${photo.dataUrl}" alt="${photo.name}" class="w-full h-full object-cover">
-                        <button type="button" onclick="removePhoto('${photo.id}')" aria-label="Fotó törlése"
+            grid.innerHTML = appState.photos.map(photo => {
+                const isHighlighted = Boolean(photo.showHighlights);
+                const overlaysHtml = (isHighlighted && Array.isArray(photo.highlights) && photo.highlights.length > 0)
+                    ? photo.highlights.map(h => `
+                        <div class="absolute border-2 ${h.type === 'rust' ? 'border-red-500 bg-red-500/20' : 'border-amber-400 bg-amber-400/20'} rounded-lg pointer-events-none transition-all animate-pulse"
+                             style="left:${h.x}%; top:${h.y}%; width:${h.w}%; height:${h.h}%;">
+                        </div>
+                    `).join('')
+                    : (isHighlighted ? `
+                        <div class="absolute inset-0 bg-slate-950/35 pointer-events-none flex items-center justify-center p-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-brand-500 text-white text-xs font-extrabold shadow-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-magnifying-glass"></i> Ellenőrizendő terület kiemelve
+                            </span>
+                        </div>
+                    ` : '');
+
+                return `
+                <div class="rounded-2xl border ${isHighlighted ? 'border-brand-500 ring-2 ring-brand-500/40 shadow-lg' : 'border-slate-200 dark:border-slate-700'} bg-slate-50/70 dark:bg-slate-800/70 overflow-hidden flex flex-col transition-all">
+                    <div class="relative h-44 bg-slate-900 cursor-pointer group overflow-hidden" onclick="togglePhotoHighlight('${photo.id}')" title="Kattints a gyanús részek kiemeléséhez">
+                        <img src="${photo.dataUrl}" alt="${photo.name}" class="w-full h-full object-cover transition-transform duration-300 ${isHighlighted ? 'scale-105 brightness-110 contrast-110' : 'group-hover:scale-105'}">
+                        ${overlaysHtml}
+                        <span class="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg text-[10px] font-bold shadow-md transition-colors ${isHighlighted ? 'bg-brand-500 text-white' : 'bg-slate-950/80 text-white'}">
+                            <i class="fa-solid ${isHighlighted ? 'fa-eye-slash' : 'fa-crosshairs'} mr-1"></i>
+                            ${isHighlighted ? 'Kiemelés elrejtése' : 'Kattints a kiemeléshez'}
+                        </span>
+                        <button type="button" onclick="event.stopPropagation(); removePhoto('${photo.id}')" aria-label="Fotó törlése"
                             class="absolute top-2 right-2 w-8 h-8 rounded-xl bg-slate-950/80 hover:bg-red-600 text-white flex items-center justify-center shadow-md cursor-pointer">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
@@ -2052,10 +2144,10 @@
                             <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${photo.analysis}</p>
                         </div>
                         <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Gyors hibafelvétel a fotóról:</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Gyors hibafelvétel & kiemelés:</span>
                             <div class="flex flex-wrap gap-1.5">
                                 ${PHOTO_QUICK_PRESETS.map(p => `
-                                    <button type="button" onclick="addQuickPresetToPhoto('${p.label}', ${p.cost})"
+                                    <button type="button" onclick="addQuickPresetToPhoto('${p.label}', ${p.cost}, '${p.catId}', '${p.targetItemId}')"
                                         class="tap-btn px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-[10px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
                                         + ${p.label}
                                     </button>
@@ -2064,235 +2156,7 @@
                         </div>
                     </div>
                 </div>
-            `).join('');
-        }
-
-        // ==========================================
-        // 9. ELLENŐRZŐLISTA & ÁRKALKULÁCIÓ
-        // ==========================================
-        function getAdjustedItemCosts(item) {
-            let warn = item.warnCost;
-            let bad = item.badCost;
-
-            if (appState.dynamicPrices) {
-                if (typeof appState.dynamicPrices[`${item.id}_warn`] === 'number') warn = appState.dynamicPrices[`${item.id}_warn`];
-                if (typeof appState.dynamicPrices[`${item.id}_bad`] === 'number') bad = appState.dynamicPrices[`${item.id}_bad`];
-            }
-
-            const premiumMakes = ['BMW', 'Audi', 'Mercedes-Benz', 'Volvo', 'Lexus', 'Porsche', 'Land Rover', 'Jaguar'];
-            const isPremium = premiumMakes.some(m => m.toLowerCase() === (appState.make || '').trim().toLowerCase());
-            const multiplier = isPremium ? 1.35 : 1.0;
-
-            return {
-                warn: Math.round((warn * multiplier) / 1000) * 1000,
-                bad: Math.round((bad * multiplier) / 1000) * 1000
-            };
-        }
-
-        function getActiveChecklistItems() {
-            const items = [];
-            CHECKLIST_CATEGORIES.forEach(cat => {
-                cat.items.forEach(item => {
-                    const title = item.id === 'diag_obd'
-                        ? (appState.hasObd ? item.titleObd : item.titleNoObd)
-                        : item.title;
-                    const desc = item.id === 'diag_obd'
-                        ? (appState.hasObd ? item.descObd : item.descNoObd)
-                        : item.desc;
-                    items.push({ ...item, displayTitle: title, displayDesc: desc, categoryTitle: cat.title });
-                });
-            });
-            return items;
-        }
-
-        function toggleItemStatus(itemId, status) {
-            const current = appState.evaluations[itemId];
-            if (current && current.status === status) {
-                delete appState.evaluations[itemId];
-            } else {
-                const item = getActiveChecklistItems().find(i => i.id === itemId);
-                const costs = item ? getAdjustedItemCosts(item) : { warn: 30000, bad: 80000 };
-                let nextCost = 0;
-                if (status === 'warn') {
-                    nextCost = (current && current.customCost) ? current.cost : costs.warn;
-                } else if (status === 'bad') {
-                    nextCost = (current && current.customCost) ? current.cost : costs.bad;
-                }
-                appState.evaluations[itemId] = {
-                    status,
-                    cost: nextCost,
-                    customCost: current ? Boolean(current.customCost && status !== 'ok') : false,
-                    note: current ? (current.note || '') : ''
-                };
-            }
-            renderChecklist();
-            updateAllCalculations();
-            saveState();
-        }
-
-        function clearItemEvaluation(itemId) {
-            delete appState.evaluations[itemId];
-            renderChecklist();
-            updateAllCalculations();
-            saveState();
-        }
-
-        function updateItemCost(itemId, rawVal) {
-            const num = parseNumeric(rawVal);
-            if (!appState.evaluations[itemId]) return;
-            appState.evaluations[itemId].cost = num;
-            appState.evaluations[itemId].customCost = true;
-            updateAllCalculations();
-            saveState();
-        }
-
-        function updateItemNote(itemId, noteText) {
-            if (!appState.evaluations[itemId]) return;
-            appState.evaluations[itemId].note = noteText;
-            updateAllCalculations();
-            saveState();
-        }
-
-        function toggleCategoryCollapse(catId) {
-            if (!appState.collapsedCategories) appState.collapsedCategories = {};
-            appState.collapsedCategories[catId] = !appState.collapsedCategories[catId];
-            renderChecklist();
-            saveState();
-        }
-
-        function renderChecklist() {
-            const root = document.getElementById('checklist-categories-root');
-            if (!root) return;
-
-            const subtitle = document.getElementById('vehicle-specific-subtitle');
-            if (subtitle) {
-                const vehicleLabel = [appState.year, appState.make, appState.model, appState.engine].filter(Boolean).join(' ');
-                if (vehicleLabel) {
-                    subtitle.textContent = `Aktív jármű: ${vehicleLabel}`;
-                    subtitle.classList.remove('hidden');
-                } else {
-                    subtitle.classList.add('hidden');
-                }
-            }
-
-            root.innerHTML = CHECKLIST_CATEGORIES.map(cat => {
-                const itemsHtml = cat.items.map(item => {
-                    const title = item.id === 'diag_obd'
-                        ? (appState.hasObd ? item.titleObd : item.titleNoObd)
-                        : item.title;
-                    const desc = item.id === 'diag_obd'
-                        ? (appState.hasObd ? item.descObd : item.descNoObd)
-                        : item.desc;
-                    const evalData = appState.evaluations[item.id];
-                    const status = evalData ? evalData.status : null;
-                    const costs = getAdjustedItemCosts(item);
-
-                    let cardBorder = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
-                    if (status === 'ok') cardBorder = 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/30 dark:bg-emerald-950/20';
-                    else if (status === 'warn') cardBorder = 'border-amber-300 dark:border-amber-700/70 bg-amber-50/40 dark:bg-amber-950/20';
-                    else if (status === 'bad') cardBorder = 'border-red-300 dark:border-red-700/70 bg-red-50/40 dark:bg-red-950/20';
-
-                    return `
-                        <div class="p-3.5 sm:p-4 rounded-2xl border ${cardBorder} transition-all">
-                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${title}</h4>
-                                        ${status ? `
-                                            <button type="button" onclick="clearItemEvaluation('${item.id}')" title="Értékelés visszavonása"
-                                                class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
-                                                <i class="fa-solid fa-rotate-left text-xs"></i>
-                                            </button>
-                                        ` : ''}
-                                    </div>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${desc}</p>
-                                </div>
-
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="toggleItemStatus('${item.id}', 'ok')"
-                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 cursor-pointer ${
-                                            status === 'ok'
-                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
-                                        }">
-                                        <i class="fa-solid fa-check"></i> Rendben
-                                    </button>
-                                    <button type="button" onclick="toggleItemStatus('${item.id}', 'warn')"
-                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 cursor-pointer ${
-                                            status === 'warn'
-                                                ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
-                                        }">
-                                        <i class="fa-solid fa-triangle-exclamation"></i> Figyelem
-                                    </button>
-                                    <button type="button" onclick="toggleItemStatus('${item.id}', 'bad')"
-                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 cursor-pointer ${
-                                            status === 'bad'
-                                                ? 'bg-red-600 text-white border-red-600 shadow-xs'
-                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-red-400'
-                                        }">
-                                        <i class="fa-solid fa-xmark"></i> Hibás
-                                    </button>
-                                </div>
-                            </div>
-
-                            ${(status === 'warn' || status === 'bad') ? `
-                                <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                                    <div class="sm:col-span-5">
-                                        <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                                            Javítási költség (Alap: ${formatFt(status === 'warn' ? costs.warn : costs.bad)})
-                                        </label>
-                                        <div class="relative">
-                                            <input type="text" inputmode="numeric" value="${formatNumberSpaces(evalData.cost)}"
-                                                oninput="formatNumericField(this); updateItemCost('${item.id}', this.value)"
-                                                class="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                            <span class="absolute inset-y-0 right-3 flex items-center text-xs font-bold text-slate-400">Ft</span>
-                                        </div>
-                                    </div>
-                                    <div class="sm:col-span-6">
-                                        <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
-                                            Pontosítás / Megjegyzés a hibához
-                                        </label>
-                                        <input type="text" value="${(evalData.note || '').replace(/"/g, '&quot;')}"
-                                            placeholder="Pl. Bal első sárvédőív rozsdás..."
-                                            oninput="updateItemNote('${item.id}', this.value)"
-                                            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                    </div>
-                                    <div class="sm:col-span-1 flex justify-end sm:pt-4">
-                                        <button type="button" onclick="clearItemEvaluation('${item.id}')" title="Hiba törlése"
-                                            class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer">
-                                            <i class="fa-solid fa-trash-can text-xs"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-
-                const evaluatedInCat = cat.items.filter(item => Boolean(appState.evaluations[item.id])).length;
-                const isCollapsed = Boolean(appState.collapsedCategories && appState.collapsedCategories[cat.id]);
-
-                return `
-                    <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-850/30 overflow-hidden transition-colors">
-                        <button type="button" onclick="toggleCategoryCollapse('${cat.id}')"
-                            class="w-full px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer">
-                            <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5 min-w-0">
-                                <i class="fa-solid ${cat.icon} text-brand-500 shrink-0"></i>
-                                <span class="truncate">${cat.title}</span>
-                            </span>
-                            <span class="flex items-center gap-2 shrink-0">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                    ${evaluatedInCat} / ${cat.items.length}
-                                </span>
-                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : 'rotate-0'}"></i>
-                            </span>
-                        </button>
-                        <div class="${isCollapsed ? 'hidden' : 'p-3 sm:p-4 pt-2 space-y-2.5 border-t border-slate-200/70 dark:border-slate-800'}">
-                            ${itemsHtml}
-                        </div>
-                    </div>
-                `;
+            `;
             }).join('');
         }
 
@@ -2371,6 +2235,222 @@
             renderChecklist();
             updateAllCalculations();
             saveState();
+        }
+
+        // ==========================================
+        // 9. ELLENŐRZŐLISTA ÉS KÖLTSÉGKALKULÁCIÓ
+        // ==========================================
+        function getActiveChecklistItems() {
+            const items = [];
+            CHECKLIST_CATEGORIES.forEach(cat => {
+                cat.items.forEach(item => {
+                    const displayTitle = item.titleObd
+                        ? (appState.hasObd ? item.titleObd : item.titleNoObd)
+                        : item.title;
+                    const displayDesc = item.descObd
+                        ? (appState.hasObd ? item.descObd : item.descNoObd)
+                        : item.desc;
+                    items.push({ ...item, catId: cat.id, displayTitle, displayDesc });
+                });
+            });
+            return items;
+        }
+
+        function getAdjustedItemCosts(item) {
+            const dp = appState.dynamicPrices || {};
+            let warn = dp[`${item.id}_warn`] ?? item.warnCost ?? 30000;
+            let bad = dp[`${item.id}_bad`] ?? item.badCost ?? 90000;
+
+            const premiumMakes = ['bmw', 'audi', 'mercedes-benz', 'porsche', 'lexus', 'land rover', 'jaguar', 'volvo', 'maserati', 'tesla'];
+            const makeLower = (appState.make || '').toLowerCase();
+            if (premiumMakes.some(pm => makeLower.includes(pm))) {
+                warn = Math.round(warn * 1.35 / 1000) * 1000;
+                bad = Math.round(bad * 1.35 / 1000) * 1000;
+            }
+            const yearNum = parseInt(appState.year, 10);
+            if (!isNaN(yearNum) && yearNum >= 1950 && yearNum <= 2005) {
+                warn = Math.round(warn * 0.85 / 1000) * 1000;
+                bad = Math.round(bad * 0.85 / 1000) * 1000;
+            }
+            return { warn, bad };
+        }
+
+        function toggleCategoryCollapse(catId) {
+            appState.collapsedCategories = appState.collapsedCategories || {};
+            appState.collapsedCategories[catId] = !appState.collapsedCategories[catId];
+            renderChecklist();
+            saveState();
+        }
+
+        function toggleItemStatus(itemId, status) {
+            const existing = appState.evaluations[itemId];
+            if (existing && existing.status === status) {
+                delete appState.evaluations[itemId];
+            } else {
+                const item = getActiveChecklistItems().find(i => i.id === itemId);
+                const costs = item ? getAdjustedItemCosts(item) : { warn: 30000, bad: 90000 };
+                const isCustomCost = Boolean(existing && existing.customCost);
+                let newCost = 0;
+                if (status === 'warn') newCost = isCustomCost ? existing.cost : costs.warn;
+                if (status === 'bad') newCost = isCustomCost ? existing.cost : costs.bad;
+                appState.evaluations[itemId] = {
+                    status,
+                    cost: newCost,
+                    customCost: isCustomCost && status !== 'ok',
+                    note: existing?.note || ''
+                };
+            }
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function clearItemEvaluation(itemId) {
+            delete appState.evaluations[itemId];
+            renderChecklist();
+            updateAllCalculations();
+            saveState();
+        }
+
+        function toggleFocusChecklistItem(itemId) {
+            appState.focusedItemId = appState.focusedItemId === itemId ? null : itemId;
+            renderChecklist();
+        }
+
+        function updateItemCost(itemId, rawVal) {
+            if (!appState.evaluations[itemId]) return;
+            appState.evaluations[itemId].cost = parseNumeric(rawVal);
+            appState.evaluations[itemId].customCost = true;
+            updateAllCalculations();
+            saveState();
+        }
+
+        function updateItemNote(itemId, note) {
+            if (!appState.evaluations[itemId]) {
+                appState.evaluations[itemId] = { status: 'warn', cost: 0, customCost: false, note: '' };
+            }
+            appState.evaluations[itemId].note = note;
+            updateAllCalculations();
+            saveState();
+        }
+
+        function renderChecklist() {
+            const root = document.getElementById('checklist-categories-root');
+            if (!root) return;
+
+            root.innerHTML = CHECKLIST_CATEGORIES.map(cat => {
+                const isCollapsed = Boolean(appState.collapsedCategories && appState.collapsedCategories[cat.id]);
+                const evaluatedInCat = cat.items.filter(i => Boolean(appState.evaluations[i.id])).length;
+
+                const itemsHtml = cat.items.map(rawItem => {
+                    const displayTitle = rawItem.titleObd
+                        ? (appState.hasObd ? rawItem.titleObd : rawItem.titleNoObd)
+                        : rawItem.title;
+                    const displayDesc = rawItem.descObd
+                        ? (appState.hasObd ? rawItem.descObd : rawItem.descNoObd)
+                        : rawItem.desc;
+                    const costs = getAdjustedItemCosts(rawItem);
+                    const ev = appState.evaluations[rawItem.id];
+                    const status = ev?.status || '';
+                    const isFocused = appState.focusedItemId === rawItem.id;
+
+                    let cardBorder = 'border-slate-200 dark:border-slate-700/80 bg-slate-50/40 dark:bg-slate-800/40';
+                    if (isFocused) {
+                        cardBorder = 'border-brand-500 ring-2 ring-brand-500/40 bg-brand-50/70 dark:bg-brand-500/15 shadow-lg scale-[1.01]';
+                    } else if (status === 'ok') {
+                        cardBorder = 'border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/40 dark:bg-emerald-950/20';
+                    } else if (status === 'warn') {
+                        cardBorder = 'border-amber-300 dark:border-amber-700/70 bg-amber-50/40 dark:bg-amber-950/20';
+                    } else if (status === 'bad') {
+                        cardBorder = 'border-red-300 dark:border-red-700/70 bg-red-50/40 dark:bg-red-950/20';
+                    }
+
+                    const showCostRow = status === 'warn' || status === 'bad';
+
+                    return `
+                        <div id="check-item-${rawItem.id}" class="p-3.5 sm:p-4 rounded-2xl border ${cardBorder} transition-all duration-200">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1 cursor-pointer group" onclick="toggleFocusChecklistItem('${rawItem.id}')" title="Kattints a kiemeléshez">
+                                    <div class="leading-snug transition-all ${isFocused ? 'text-base sm:text-lg font-extrabold text-brand-700 dark:text-brand-300' : 'text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400'}">${displayTitle}</div>
+                                    <p class="mt-1 leading-relaxed transition-all ${isFocused ? 'text-sm font-medium text-slate-800 dark:text-slate-100' : 'text-xs text-slate-500 dark:text-slate-400'}">${displayDesc}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                                    <button type="button" onclick="toggleItemStatus('${rawItem.id}', 'ok')"
+                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                            status === 'ok'
+                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                                        }">
+                                        <i class="fa-solid fa-check mr-1"></i>Rendben
+                                    </button>
+                                    <button type="button" onclick="toggleItemStatus('${rawItem.id}', 'warn')"
+                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                            status === 'warn'
+                                                ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                                        }">
+                                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>Figyelem
+                                    </button>
+                                    <button type="button" onclick="toggleItemStatus('${rawItem.id}', 'bad')"
+                                        class="tap-btn px-2.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                            status === 'bad'
+                                                ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-red-400'
+                                        }">
+                                        <i class="fa-solid fa-xmark mr-1"></i>Hibás
+                                    </button>
+                                    ${status ? `
+                                        <button type="button" onclick="clearItemEvaluation('${rawItem.id}')" title="Visszaállítás"
+                                            class="tap-btn p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer">
+                                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            ${showCostRow ? `
+                                <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                                    <div class="relative sm:w-40 shrink-0">
+                                        <input type="text" inputmode="numeric" value="${formatNumberSpaces(ev.cost || 0)}"
+                                            oninput="formatNumericField(this); updateItemCost('${rawItem.id}', this.value)"
+                                            placeholder="${formatNumberSpaces(status === 'warn' ? costs.warn : costs.bad)}"
+                                            class="w-full pl-3 pr-7 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white text-right focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                        <span class="absolute inset-y-0 right-2.5 flex items-center text-[10px] font-bold text-slate-400">Ft</span>
+                                    </div>
+                                    <input type="text" value="${(ev.note || '').replace(/"/g, '&quot;')}"
+                                        oninput="updateItemNote('${rawItem.id}', this.value)"
+                                        placeholder="Rövid megjegyzés (pl. bal hátsó íven kezdődő rozsda)..."
+                                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <button type="button" onclick="clearItemEvaluation('${rawItem.id}')" title="Hiba törlése"
+                                        class="tap-btn px-2.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-100 dark:hover:bg-red-900/50 shrink-0 cursor-pointer">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="space-y-3">
+                        <button type="button" onclick="toggleCategoryCollapse('${cat.id}')"
+                            class="w-full flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800 text-left cursor-pointer group">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <i class="fa-solid ${cat.icon} text-brand-500 shrink-0"></i>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">${cat.title}</h3>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                    ${evaluatedInCat} / ${cat.items.length}
+                                </span>
+                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}"></i>
+                            </div>
+                        </button>
+                        <div class="${isCollapsed ? 'hidden' : 'space-y-3'}">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         // ==========================================
@@ -2553,7 +2633,7 @@
 
                         return `
                             <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
-                                <div class="min-w-0 flex-1">
+                                <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeClass}">${badgeText}</span>
                                         <span class="font-bold text-slate-800 dark:text-slate-100 text-xs leading-snug">${row.title}</span>
